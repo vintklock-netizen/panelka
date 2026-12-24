@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SLIMline® CTX 310 ecoline — Интерактивный пульт ЧПУ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #090c12;
+      --bg-surface: #111620;
+      --bg-elevated: #18202e;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --dmg-teal: #00b4b4;
+      --dmg-teal-soft: rgba(0, 180, 180, 0.16);
+      --siemens-teal: #009999;
+      --key-ivory-top: #f2efe7;
+      --key-ivory-bot: #d8d3c5;
+      --key-ivory-edge: #8c8778;
+      --key-ink: #47443e;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 180, 180, 0.13), transparent 70%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06), transparent 45%);
+      color: #e8edf5;
+      overflow-x: hidden;
+    }
+
+    /* Верхняя панель DMG MORI CELOS */
+    .celos-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(16, 21, 31, 0.97) 0%, rgba(9, 12, 19, 0.95) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .hdr-btn-teal {
+      background: rgba(0, 180, 180, 0.16);
+      border-color: rgba(45, 212, 191, 0.36);
+      color: #5eead4;
+    }
+
+    .hdr-btn-amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.34);
+      color: #fcd34d;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(8, 11, 17, 0.85);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: #e2e8f0;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(180deg, #00b4b4 0%, #0d8d8d 100%);
+      color: #031517;
+      box-shadow: 0 2px 10px rgba(0, 180, 180, 0.32);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 32px 0 34px;
+      border-radius: 10px;
+      background: rgba(7, 10, 16, 0.82);
+      border: 1px solid var(--border-subtle);
+      color: #f1f5f9;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: #64748b;
+    }
+
+    .search-input:focus {
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 0 3px rgba(0, 180, 180, 0.14);
+    }
+
+    /* Прокручиваемая лента вкладок (зоны / блоки) */
+    .pill-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 1px 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pill-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .zone-pill {
+      flex: 0 0 auto;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .zone-pill:hover {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.085);
+    }
+
+    .zone-pill.active {
+      color: #5eead4;
+      background: rgba(0, 180, 180, 0.18);
+      border-color: rgba(45, 212, 191, 0.52);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.18);
+    }
+
+    /* Карбоновая панель пульта */
+    .carbon-panel {
+      background-color: #161920;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 2px,
+          rgba(0, 0, 0, 0.32) 2px,
+          rgba(0, 0, 0, 0.32) 5px
+        ),
+        linear-gradient(160deg, #222630 0%, #12151b 60%, #181c24 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .keypad-well {
+      background: linear-gradient(180deg, #13161d 0%, #0c0e13 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .industrial-card {
+      background: linear-gradient(180deg, rgba(22, 28, 39, 0.94) 0%, rgba(14, 18, 26, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    }
+
+    /* Реалистичные клавиши SLIMline */
+    .cnc-key {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--key-ivory-edge);
+      background: linear-gradient(180deg, var(--key-ivory-top) 0%, var(--key-ivory-bot) 100%);
+      color: var(--key-ink);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.78),
+        0 2px 0 #5b574d,
+        0 3px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      user-select: none;
+      padding: 2px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, outline-color 0.12s ease;
+    }
+
+    .cnc-key:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 0 #4d4940;
+    }
+
+    .cnc-key.key-blue {
+      background: linear-gradient(180deg, #cde8f0 0%, #9ac9d8 100%);
+      border-color: #6797a8;
+      color: #21404d;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 0 #4c7585, 0 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .cnc-key.key-yellow {
+      background: linear-gradient(180deg, #f3eb2a 0%, #d8cb12 100%);
+      border-color: #9e9309;
+      color: #3d3806;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 0 #766e05, 0 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .cnc-key.key-red {
+      background: linear-gradient(180deg, #f0483e 0%, #cc2620 100%);
+      border-color: #8f1814;
+      color: #fff2f0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 2px 0 #6e100d, 0 3px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .cnc-key.key-green-framed {
+      background: linear-gradient(180deg, #27c857 0%, #14963b 100%);
+      border: 3px solid #2b303a;
+      color: #0b3317;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #0a0c10, 0 4px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .cnc-key.key-red-framed {
+      background: linear-gradient(180deg, #eb3b32 0%, #bc1e18 100%);
+      border: 3px solid #2b303a;
+      color: #3f0907;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 0 #0a0c10, 0 4px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .cnc-key.key-framed {
+      border: 3px solid #2d333f;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 0 #0a0c10, 0 4px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .cnc-key.key-glow-white {
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.65), inset 0 0 8px rgba(255, 255, 255, 0.9);
+    }
+
+    .cnc-key.is-selected,
+    .rotary-ctrl.is-selected {
+      outline: 2.5px solid #2dd4bf;
+      outline-offset: 2px;
+      z-index: 6;
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.24), 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .cnc-key.is-search-hit,
+    .rotary-ctrl.is-search-hit {
+      outline: 2.5px solid #f59e0b;
+      outline-offset: 2px;
+      z-index: 5;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+    }
+
+    .cnc-key.is-search-dim,
+    .rotary-ctrl.is-search-dim {
+      opacity: 0.26;
+    }
+
+    .key-code-tag {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      padding: 0 3.5px;
+      border-radius: 4px;
+      background: rgba(9, 13, 21, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #5eead4;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 12px;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    body.hide-codes .key-code-tag {
+      display: none !important;
+    }
+
+    .key-sub-shift {
+      position: absolute;
+      top: 2px;
+      left: 3.5px;
+      font-size: 7.5px;
+      font-weight: 500;
+      color: #6b675e;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .key-main-char {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--key-ink);
+    }
+
+    .key-tiny-text {
+      font-size: 6.3px;
+      font-weight: 500;
+      line-height: 1.05;
+      text-align: center;
+      letter-spacing: -0.01em;
+      color: var(--key-ink);
+      margin-top: 1px;
+    }
+
+    .rotary-ctrl {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .rotary-ctrl:active {
+      transform: scale(0.97);
+    }
+
+    /* РЕЖИМ «НА ФОТО» — плавный GPU-зум и HUD */
+    .photo-shell {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #070a0f;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    #photoViewport {
+      position: relative;
+      width: 100%;
+      height: clamp(340px, 58vh, 700px);
+      height: clamp(340px, 58dvh, 700px);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 45%, #141c2b 0%, #070a0f 100%);
+    }
+
+    #photoViewport.is-panning {
+      cursor: grabbing;
+    }
+
+    #photoTransformLayer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      backface-visibility: hidden;
+      --photo-zoom: 1;
+      --hs-label-scale: 0.5;
+    }
+
+    #photoTransformLayer.is-animating {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #userPanelPhoto {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    #photoHotspotsLayer {
+      position: absolute;
+      inset: 0;
+      contain: layout style paint;
+    }
+
+    #photoViewport.is-interacting .photo-hotspot {
+      transition: none !important;
+      pointer-events: none;
+    }
+
+    .photo-hotspot {
+      position: absolute;
+      border-radius: calc(6px / var(--photo-zoom, 1));
+      background: rgba(45, 212, 191, 0.025);
+      border: calc(1.35px / var(--photo-zoom, 1)) solid rgba(45, 212, 191, 0.42);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.12s ease, border-color 0.12s ease, opacity 0.14s ease;
+    }
+
+    .photo-hotspot.is-circle {
+      border-radius: 50%;
+    }
+
+    .photo-hotspot:hover {
+      background: rgba(45, 212, 191, 0.17);
+      border-color: rgba(94, 234, 212, 0.92);
+    }
+
+    .photo-hotspot.is-selected {
+      background: rgba(45, 212, 191, 0.25) !important;
+      border: calc(2.2px / var(--photo-zoom, 1)) solid #2dd4bf !important;
+      box-shadow: 0 0 calc(12px / var(--photo-zoom, 1)) rgba(45, 212, 191, 0.72);
+      z-index: 8;
+    }
+
+    .photo-hotspot.is-search-hit {
+      background: rgba(245, 158, 11, 0.3) !important;
+      border: calc(2.2px / var(--photo-zoom, 1)) solid #fbbf24 !important;
+      box-shadow: 0 0 calc(12px / var(--photo-zoom, 1)) rgba(251, 191, 36, 0.85);
+      z-index: 7;
+    }
+
+    .photo-hotspot.is-search-dim {
+      opacity: 0.14;
+    }
+
+    #photoHotspotsLayer.hide-frames .photo-hotspot {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    #photoHotspotsLayer.hide-frames .photo-hotspot:hover {
+      border-color: rgba(45, 212, 191, 0.55);
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .photo-hotspot:hover {
+      z-index: 6;
+    }
+
+    .hs-label {
+      position: absolute;
+      top: calc(1.5px / var(--photo-zoom, 1));
+      right: calc(1.5px / var(--photo-zoom, 1));
+      transform-origin: top right;
+      transform: scale(var(--hs-label-scale, 0.32));
+      padding: 1px 2.5px;
+      border-radius: 2.5px;
+      background: rgba(7, 11, 18, 0.84);
+      border: 0.75px solid rgba(94, 234, 212, 0.45);
+      color: #ccfbf1;
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .photo-hotspot.is-circle .hs-label {
+      top: 13%;
+      right: 13%;
+      transform-origin: top right;
+      transform: scale(calc(var(--hs-label-scale, 0.32) * 1.15));
+    }
+
+    .photo-hotspot.is-selected .hs-label {
+      background: #0d9488;
+      border-color: #99f6e4;
+      color: #ffffff;
+    }
+
+    .photo-hotspot.is-search-hit .hs-label {
+      background: #d97706;
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    #photoHotspotsLayer.hide-labels .hs-label {
+      display: none;
+    }
+
+    #photoHotspotsLayer.hide-labels .photo-hotspot.is-selected .hs-label,
+    #photoHotspotsLayer.hide-labels .photo-hotspot.is-search-hit .hs-label {
+      display: block;
+    }
+
+    /* Стеклянные HUD-контролы поверх фото */
+    .photo-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .photo-hud-zoom {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(9, 13, 21, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .pt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #dbe4f0;
+      background: rgba(9, 13, 21, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .pt-btn:hover {
+      background: rgba(25, 34, 48, 0.92);
+      color: #fff;
+    }
+
+    .pt-btn-teal {
+      background: rgba(0, 180, 180, 0.24);
+      border-color: rgba(45, 212, 191, 0.55);
+      color: #5eead4;
+    }
+
+    .pt-zoom-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pt-zoom-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .photo-hint-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 12;
+      max-width: calc(100% - 145px);
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(9, 13, 21, 0.76);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-size: 11px;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .photo-hover-tip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(11, 16, 25, 0.94);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      color: #f1f5f9;
+      font-size: 11.5px;
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Всплывающее описание — мобильная шторка и десктопный поповер */
+    .popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(3, 6, 11, 0.52);
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(32px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .mobile-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      max-height: 62vh;
+      max-height: 62dvh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #182131 0%, #0d121c 100%);
+      border-top: 1px solid rgba(45, 212, 191, 0.46);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -20px 56px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      animation: sheetSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .sheet-drag-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 0 5px;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    .desktop-popover {
+      position: fixed;
+      z-index: 80;
+      width: 382px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      background: linear-gradient(180deg, #182131 0%, #0d121c 100%);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    /* Пульт 1:1 — реальные пропорции SLIMline® */
+    .full-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .full-scroll-wrap {
+      overflow: auto;
+      padding: 4px 2px 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .full-scale-box {
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .full-panel-board {
+      width: 904px;
+      padding: 18px 20px 14px;
+      border-radius: 26px;
+      transform-origin: top left;
+      box-shadow:
+        inset 0 0 0 2px rgba(210, 218, 228, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 22px 54px rgba(0, 0, 0, 0.65);
+    }
+
+    .full-panel-board .cnc-key {
+      border-radius: 5px;
+    }
+
+    .j-blank-cap {
+      height: 44px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #212630 0%, #12161d 100%);
+      border: 1px solid #303744;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 0 #0a0c10;
+    }
+
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 120;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 36, 0.96);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <style>
+      header, main { display: none !important; }
+    </style>
+    <div style="max-width:460px;margin:28px auto;padding:20px;border-radius:18px;background:#111827;border:1px solid rgba(45,212,191,0.4);color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.55;">
+      <div style="display:inline-block;padding:3px 8px;border-radius:6px;background:rgba(245,158,11,0.18);color:#fcd34d;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:10px;">
+        Отключён JavaScript • Предпросмотр iPhone
+      </div>
+      <h2 style="margin:0 0 8px;font-size:18px;color:#ffffff;">Интерактивная панель SLIMline® CTX 310 ecoline</h2>
+      <p style="margin:0 0 12px;font-size:13.5px;color:#cbd5e1;">
+        Сейчас файл открыт во встроенном просмотрщике iOS (<b>Quick Look</b>), который ради безопасности <b>блокирует работу кнопок, скриптов и загрузку фото</b>.
+      </p>
+      <div style="padding:12px 14px;border-radius:12px;background:rgba(0,180,180,0.12);border:1px solid rgba(45,212,191,0.3);font-size:13px;">
+        <div style="font-weight:700;color:#5eead4;margin-bottom:6px;">Как открыть на iPhone, чтобы всё заработало:</div>
+        <ol style="margin:0;padding-left:18px;">
+          <li style="margin-bottom:6px;"><b>Лучший способ:</b> открыть панель по обычной веб-ссылке в <b>Safari</b>.</li>
+          <li><b>Если открываете файлом:</b> нажмите <b>«Поделиться» (↑)</b> в правом верхнем углу и откройте через бесплатное приложение <b>Documents</b> (от Readdle) или <b>HTML Viewer Q</b>.</li>
+        </ol>
+      </div>
+    </div>
+  </noscript>
+  <!-- ШАПКА -->
+  <header class="celos-header">
+    <div class="max-w-6xl mx-auto px-3 py-2.5 flex flex-col gap-2">
+      <!-- Верхняя строка: бренд + быстрые кнопки -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#00b4b4 0%,#0b6c75 100%);box-shadow:0 0 14px rgba(0,180,180,0.35);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04181b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <path d="M7 9h4M7 13h2M15 9h2M13 13h4"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-400/30">DMG MORI • 840D sl</span>
+            </div>
+            <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate mt-0.5">SLIMline® CTX 310 ecoline</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="startupGuideBtn" type="button" class="hdr-btn hdr-btn-amber" title="Порядок запуска и выключения станка">
+            <span>⚡</span><span class="hidden sm:inline">Запуск</span>
+          </button>
+          <button id="toggleCodesBtn" type="button" class="hdr-btn hdr-btn-teal hidden" title="Показать или скрыть коды кнопок">
+            Коды: ВКЛ
+          </button>
+        </div>
+      </div>
+
+      <!-- Вторая строка: поиск + переключатель режимов -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="search-box flex-1">
+          <svg class="absolute left-3 text-slate-400 pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input id="searchInput" type="text" class="search-input" placeholder="Поиск: СОЖ, M01, патрон, маховичок, G0, A4..." autocomplete="off" />
+          <button id="searchClearBtn" type="button" class="hidden absolute right-2 w-6 h-6 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center text-sm" aria-label="Очистить поиск">✕</button>
+        </div>
+
+        <div class="mode-switch self-start sm:self-auto" role="tablist" aria-label="Режим отображения">
+          <button id="modePhotoBtn" type="button" class="mode-tab active" role="tab">📷 На фото</button>
+          <button id="modeSectionsBtn" type="button" class="mode-tab" role="tab">Блоки</button>
+          <button id="modeFullBtn" type="button" class="mode-tab" role="tab">Пульт 1:1</button>
+        </div>
+      </div>
+
+      <!-- Статус поиска -->
+      <div id="searchStatusBar" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-xs text-amber-200">
+        <span id="searchStatusText">Найдено: 0</span>
+        <button id="searchJumpFirstBtn" type="button" class="px-2 py-0.5 rounded-md bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 font-semibold">Перейти →</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main class="max-w-6xl mx-auto px-3 py-3 pb-10">
+    <!-- РЕЖИМ 1: НА ФОТО -->
+    <section id="photoModeView">
+      <!-- Быстрые зоны приближения -->
+      <div id="photoZoneStrip" class="pill-strip mb-2"></div>
+
+      <div class="photo-shell">
+        <div id="photoViewport">
+          <!-- Слой загрузки / ошибки фото -->
+          <div id="photoDropZone" class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center p-6 bg-slate-950/90">
+            <div id="photoLoaderSpinner" class="w-11 h-11 rounded-full border-2 border-teal-400/25 border-t-teal-400 animate-spin mb-3"></div>
+            <div id="photoDropTitle" class="text-sm font-semibold text-white mb-1">Загрузка фото панели SLIMline®...</div>
+            <div id="photoDropSub" class="text-xs text-slate-400 max-w-sm mb-4">
+              Если фото с Google Диска не открылось (например, нет сети или закрыт доступ), вы можете выбрать снимок прямо с устройства или перейти на векторный «Пульт 1:1».
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="choosePhotoBtn" type="button" class="hdr-btn hdr-btn-teal px-4 h-9 text-xs">
+                📷 Выбрать фото с устройства
+              </button>
+              <button id="retryPhotoBtn" type="button" class="hdr-btn px-3.5 h-9 text-xs hidden">
+                ↻ Повторить
+              </button>
+              <button id="fallbackToFullBtn" type="button" class="hdr-btn px-3.5 h-9 text-xs">
+                Открыть Пульт 1:1
+              </button>
+            </div>
+          </div>
+
+          <!-- HUD: верхние кнопки управления -->
+          <div id="photoHudTop" class="photo-hud-top hidden">
+            <button id="togglePhotoFramesBtn" type="button" class="pt-btn pt-btn-teal">Рамки</button>
+            <button id="togglePhotoCodesBtn" type="button" class="pt-btn">Коды</button>
+            <button id="changePhotoBtn" type="button" class="pt-btn">📷 Сменить</button>
+          </div>
+
+          <!-- Подсказка управления -->
+          <div id="photoHintPill" class="photo-hint-pill hidden">
+            Нажмите на любую кнопку • щипок 2 пальцами или двойной тап — зум
+          </div>
+
+          <!-- HUD: кнопки зума -->
+          <div id="photoHudZoom" class="photo-hud-zoom hidden">
+            <button id="photoZoomOutBtn" type="button" class="pt-zoom-btn" aria-label="Отдалить">−</button>
+            <button id="photoZoomResetBtn" type="button" class="pt-zoom-btn text-[11px] font-semibold text-teal-300" aria-label="Сбросить масштаб">100%</button>
+            <button id="photoZoomInBtn" type="button" class="pt-zoom-btn" aria-label="Приблизить">+</button>
+          </div>
+
+          <!-- Трансформируемый слой с изображением и 138 хотспотами -->
+          <div id="photoTransformLayer" class="hidden">
+            <img id="userPanelPhoto" alt="Панель управления SLIMline CTX 310 ecoline" referrerpolicy="no-referrer" decoding="async" draggable="false" />
+            <div id="photoHotspotsLayer" class="hide-labels"></div>
+          </div>
+        </div>
+      </div>
+
+      <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+    </section>
+
+    <!-- РЕЖИМ 2: ПО БЛОКАМ -->
+    <section id="sectionsModeView" class="hidden">
+      <div id="sectionFilterBar" class="pill-strip mb-3"></div>
+      <div id="sectionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- РЕЖИМ 3: ВЕСЬ ПУЛЬТ 1:1 -->
+    <section id="fullModeView" class="hidden">
+      <div class="full-toolbar">
+        <div class="text-xs text-slate-400 font-medium">
+          Реальная геометрия <span class="text-slate-200 font-bold">SLIMline® MCP 434C-T</span>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Масштаб пульта 1:1">
+          <button id="fullScaleFitBtn" type="button" class="mode-tab active" style="height:26px;padding:0 10px;font-size:11.5px;">По экрану</button>
+          <button id="fullScale100Btn" type="button" class="mode-tab" style="height:26px;padding:0 10px;font-size:11.5px;">100%</button>
+          <button id="fullScale130Btn" type="button" class="mode-tab" style="height:26px;padding:0 10px;font-size:11.5px;">130%</button>
+        </div>
+      </div>
+      <div id="fullScrollWrap" class="full-scroll-wrap">
+        <div id="fullScaleBox" class="full-scale-box">
+          <div id="fullPanelRoot" class="carbon-panel full-panel-board"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПОДСКАЗКА ПРИ НАВЕДЕНИИ (ПК) -->
+  <div id="photoHoverTip" class="photo-hover-tip hidden"></div>
+
+  <!-- ФОН И ШТОРКА ОПИСАНИЯ (ТЕЛЕФОН) -->
+  <div id="popupBackdrop" class="popup-backdrop hidden"></div>
+  <aside id="mobileSheet" class="mobile-sheet hidden" aria-live="polite">
+    <div id="mobileSheetDragZone" class="sheet-drag-zone">
+      <div class="sheet-handle"></div>
+    </div>
+    <div id="mobileSheetContent" class="px-4 pb-5 overflow-y-auto"></div>
+  </aside>
+
+  <!-- ВСПЛЫВАЮЩЕЕ ОКНО ОПИСАНИЯ (ПК) -->
+  <aside id="desktopPopover" class="desktop-popover hidden" aria-live="polite">
+    <div id="desktopPopoverContent" class="p-4"></div>
+  </aside>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОРЯДОК ЗАПУСКА И ВЫКЛЮЧЕНИЯ -->
+  <div id="startupModal" class="fixed inset-0 hidden flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm" style="z-index:95;">
+    <div class="w-full max-w-lg max-h-[86vh] overflow-y-auto rounded-2xl bg-[#121824] border border-teal-400/35 shadow-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Памятка оператора DMG MORI</div>
+          <h2 class="text-base font-bold text-white">Запуск и выключение CTX 310 ecoline</h2>
+        </div>
+        <button id="closeStartupModalBtn" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
+          <div class="font-bold text-emerald-300 mb-1.5">1. Включение станка (по мануалу)</div>
+          <ol class="list-decimal pl-4 space-y-1.5">
+            <li>Включите главный рубильник питания сбоку станка и дождитесь полной загрузки <b>SINUMERIK 840D sl</b>.</li>
+            <li>Отожмите красный грибок аварийного стопа <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="A2">A2</button> поворотом по стрелке.</li>
+            <li>Сбросьте стартовые ошибки кнопками <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="D1">D1</button> (ALARM CANCEL) и <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="F4.2">F4.2</button> (RESET).</li>
+            <li>Закройте и откройте/закройте защитную дверь (проверка концевика), затем нажмите белую кнопку питания <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="A1">A1</button> — включатся приводы, гидростанция и пневматика.</li>
+            <li>При появлении запроса теста безопасности нажмите <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="G4.3">G4.3</button> (Safety Integrated).</li>
+            <li>Перед первым прогоном снизьте потенциометр <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="A4">A4</button>, при необходимости включите <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="F3.1">F3.1</button> (покадрово) и <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="F3.3">F3.3</button> (G0 50%).</li>
+          </ol>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/25">
+          <div class="font-bold text-rose-300 mb-1.5">2. Корректное выключение станка</div>
+          <ol class="list-decimal pl-4 space-y-1.5">
+            <li>Дождитесь остановки программы или нажмите <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="F5">F5</button> и <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="F4.2">F4.2</button>.</li>
+            <li>В режиме <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="F1.1">F1.1</button> (JOG) отведите револьверную головку в безопасное положение.</li>
+            <li>Нажмите аварийный стоп <button type="button" class="guide-jump-btn px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold" data-jump="A2">A2</button> — отключатся приводы и гидравлика.</li>
+            <li>Выключите главный рубильник питания станка (если не требуется завершение ОС через меню).</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ТОСТ-УВЕДОМЛЕНИЕ -->
+  <div id="toastMsg" class="toast-msg hidden"></div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. ВСТРОЕННОЕ ФОТО С GOOGLE ДИСКА + ПОЛНАЯ БАЗА 138 КНОПОК CTX 310 ECOLINE
+       ========================================================================= */
+    const DEFAULT_GDRIVE_ID = "1qTQGmooaPH9HpiPCSgOlOlKAZLnc7pVF";
+    const DEFAULT_PANEL_PHOTO_URLS = [
+      `https://lh3.googleusercontent.com/d/${DEFAULT_GDRIVE_ID}=w2200`,
+      `https://drive.google.com/thumbnail?id=${DEFAULT_GDRIVE_ID}&sz=w2200`,
+      `https://drive.google.com/uc?export=view&id=${DEFAULT_GDRIVE_ID}`
+    ];
+
+    const CAT_META = {
+      A: { name: "Блок A • Питание, стоп и ручное управление", short: "A • Питание", color: "#fb7185" },
+      B: { name: "Блок B • Алфавитно-символьная клавиатура", short: "B • Буквы", color: "#94a3b8" },
+      C: { name: "Блок C • Цифровая клавиатура", short: "C • Цифры", color: "#94a3b8" },
+      D: { name: "Блок D • Системные клавиши ЧПУ (HMI)", short: "D • Меню", color: "#38bdf8" },
+      E: { name: "Блок E • Навигация и редактирование", short: "E • Навигация", color: "#60a5fa" },
+      F: { name: "Блок F • Режимы работы и управление циклом", short: "F • Цикл", color: "#34d399" },
+      G: { name: "Блок G • СОЖ, конвейер, обороты и сервис", short: "G • СОЖ / %", color: "#2dd4bf" },
+      H: { name: "Блок H • Шпиндель и ручное перемещение осей", short: "H • Оси", color: "#fbbf24" },
+      I: { name: "Блок I • Управление программой и выбором привода", short: "I • M01 / SKP", color: "#c084fc" },
+      J: { name: "Блок J • Нижняя планка DMG (дверь, ЗБ, конвейер)", short: "J • Низ DMG", color: "#f472b6" }
+    };
+
+    const STATUS_BADGES = {
+      danger:   { text: "Авария / Безопасность", cls: "bg-rose-500/20 text-rose-300 border-rose-400/40" },
+      warn:     { text: "Осторожно", cls: "bg-amber-500/20 text-amber-300 border-amber-400/40" },
+      option:   { text: "Опция станка", cls: "bg-sky-500/20 text-sky-300 border-sky-400/40" },
+      inactive: { text: "Не активна на CTX 310", cls: "bg-slate-600/30 text-slate-300 border-slate-500/40" },
+      core:     { text: "Основная функция", cls: "bg-teal-500/20 text-teal-300 border-teal-400/40" }
+    };
+
+    const KEYS = {};
+
+    function addKey(code, cfg) {
+      KEYS[code] = {
+        code,
+        cat: code[0],
+        title: cfg.title,
+        en: cfg.en || "",
+        desc: cfg.desc,
+        tip: cfg.tip || "",
+        status: cfg.status || null,
+        related: cfg.related || [],
+        main: cfg.main || "",
+        shift: cfg.shift || "",
+        tiny: cfg.tiny || "",
+        icon: cfg.icon || "",
+        variant: cfg.variant || ""
+      };
+    }
+
+    // --- БЛОК A: Питание, аварийный стоп, маховичок, потенциометр ---
+    addKey("A1", {
+      title: "Включение приводов и гидростанции (Power ON)",
+      en: "Machine ON / Hydraulic & Pneumatic ON",
+      status: "core",
+      desc: "Подаёт питание на силовые приводы осей, шпинделя, гидростанцию и пневмосистему после загрузки стойки и отжатия аварийного стопа A2. Белая подсветка горит, когда приводы готовы к работе.",
+      tip: "Если кнопка не включается — проверьте, отжат ли грибок A2, закрыта ли дверь рабочей зоны и сброшены ли ошибки кнопками D1 и F4.2.",
+      related: ["A2", "D1", "F4.2", "J1"]
+    });
+    addKey("A2", {
+      title: "Аварийный стоп (Грибок)",
+      en: "Emergency Stop (E-STOP)",
+      status: "danger",
+      desc: "Мгновенно останавливает все оси, шпиндель, подачу СОЖ, включает тормоза и отключает гидравлику и пневматику в аварийной ситуации. Фиксируется в нажатом положении.",
+      tip: "Для снятия поверните грибок по часовой стрелке (по стрелкам на шляпке), затем нажмите D1 (Alarm Cancel), F4.2 (Reset) и заново включите приводы кнопкой A1.",
+      related: ["A1", "D1", "F4.2", "F5"]
+    });
+    addKey("A3", {
+      title: "Электронный маховичок (Штурвал)",
+      en: "Electronic Handwheel",
+      status: "core",
+      desc: "Позволяет с микронной точностью вручную перемещать выбранную ось (X или Z) с дискретностью 0.001 / 0.01 / 0.1 мм на деление при наладке, привязке инструмента и касании заготовки.",
+      tip: "Чтобы маховичок заработал, переключитесь в JOG (F1.1), активируйте маховичок кнопкой F4.3 и выберите шаг/ось на экране стойки.",
+      related: ["F4.3", "F1.1", "H3.2", "H4.1"]
+    });
+    addKey("A4", {
+      title: "Потенциометр коррекции подач G1 и быстрых ходов G0 (0–120%)",
+      en: "Feedrate & Rapid Traverse Override (0–120%)",
+      status: "core",
+      desc: "Плавно регулирует скорость рабочих подач (G1/G2/G3) и быстрых перемещений (G0) в диапазоне от 0% (полная остановка движения) до 120% от запрограммированного значения.",
+      tip: "Золотое правило наладчика: при первом запуске новой программы ставьте A4 на 0%, жмите Cycle Start (F6) и плавно добавляйте процент, контролируя «остаток пути» на экране.",
+      related: ["F3.3", "F4.1", "F6", "H4.2"]
+    });
+
+    // --- БЛОК B: QWERTY и служебные клавиши ---
+    const B_LETTERS = [
+      ["B1.1","Q"],["B1.2","W"],["B1.3","E"],["B1.4","R"],["B1.5","T"],["B1.6","Y"],["B1.7","U"],["B1.8","I"],["B1.9","O"],["B1.10","P"],
+      ["B2.1","A"],["B2.2","S"],["B2.3","D"],["B2.4","F"],["B2.5","G"],["B2.6","H"],["B2.7","J"],["B2.8","K"],["B2.9","L"],
+      ["B3.1","Z"],["B3.2","X"],["B3.3","C"],["B3.4","V"],["B3.5","B"],["B3.6","N"],["B3.7","M"]
+    ];
+    const CNC_ADDR_HINTS = {
+      G: "Часто используется для G-функций (G0, G1, G96, G97, G54).",
+      M: "Часто используется для M-кодов станка (M3, M4, M5, M8, M30).",
+      X: "Диаметральная координата поперечной оси X.",
+      Z: "Продольная координата оси Z вдоль шпинделя.",
+      C: "Угловая координата шпинделя (ось C).",
+      F: "Адрес задания подачи (мм/об при G95 или мм/мин при G94).",
+      S: "Адрес задания оборотов шпинделя (G97) или скорости резания Vc (G96).",
+      T: "Адрес вызова инструмента (например, T1 или T=\"ROUGH\").",
+      D: "Номер режущей кромки/корректора инструмента (обычно D1).",
+      N: "Номер кадра программы (например, N10, N20).",
+      R: "R-параметры (переменные ЧПУ) или радиус.",
+      I: "Параметр интерполяции дуги по оси X.",
+      K: "Параметр интерполяции дуги по оси Z.",
+      L: "Вызов подпрограмм или параметр LIMS (ограничение оборотов)."
+    };
+    B_LETTERS.forEach(([code, ch]) => {
+      addKey(code, {
+        title: `Буква «${ch}»`,
+        en: `Letter key ${ch}`,
+        main: ch,
+        desc: `Ввод латинской буквы «${ch}» в редакторе УП, режиме MDA, комментариях и именах программ/инструментов. ${CNC_ADDR_HINTS[ch] || ""}`,
+        tip: "Совместно с клавишей D6 (SHIFT) вводит строчную или прописную букву в зависимости от контекста поля.",
+        related: ["D6", "E13", "E10"]
+      });
+    });
+    addKey("B2.10", { title: "Апостроф ' / Кавычки \"", en: "Apostrophe / Quotes", main: "'", shift: "\"", desc: "Ввод одинарной кавычки «'», а с зажатым SHIFT (D6) — двойных кавычек «\"» (используются в Sinumerik для текстовых имён инструментов, например T=\"FINISHER\").", related: ["D6"] });
+    addKey("B3.8", { title: "Звёздочка * / Обратный апостроф `", en: "Asterisk (Multiply)", main: "*", shift: "`", desc: "Знак умножения «*» в математических выражениях, R-параметрах и циклах Sinumerik.", related: ["C5.1", "C5.3"] });
+    addKey("B3.9", { title: "Открывающая скобка [ / {", en: "Left Bracket", main: "[", shift: "{", desc: "Ввод квадратной скобки «[» (с D6 SHIFT — фигурная «{») для массивов, индексов и формул.", related: ["B3.10", "D6"] });
+    addKey("B3.10", { title: "Закрывающая скобка ] / }", en: "Right Bracket", main: "]", shift: "}", desc: "Ввод закрывающей квадратной скобки «]» (с D6 SHIFT — фигурная «}»).", related: ["B3.9", "D6"] });
+    addKey("B4.1", { title: "TAB (Табуляция)", en: "Tabulator", icon: "tab", tiny: "TAB", desc: "Быстрый переход к следующему полю ввода в диалогах ShopTurn, таблицах инструментов и параметрах циклов (с D6 SHIFT — на поле назад).", related: ["E1", "D6"] });
+    addKey("B4.2", { title: "CTRL (Управляющая клавиша)", en: "Control Key", tiny: "CTRL", desc: "Клавиша-модификатор для системных сочетаний в редакторе Sinumerik (например, CTRL+C копировать, CTRL+V вставить, CTRL+X вырезать, CTRL+Z отменить).", related: ["B3.3", "B3.4", "B3.1"] });
+    addKey("B4.3", { title: "ALT (Альтернативная клавиша)", en: "Alt Key", tiny: "ALT", desc: "Клавиша-модификатор для специальных системных и сервисных сочетаний HMI Operate.", related: ["B4.2", "D6"] });
+    addKey("B4.4", { title: "Обратный слэш \\", en: "Backslash", main: "\\", desc: "Ввод символа обратной косой черты «\\» (используется в путях каталогов и системных строках).", related: ["C5.1"] });
+    addKey("B4.5", { title: "Запятая , / Меньше <", en: "Comma / Less-than", main: ",", shift: "<", desc: "Разделитель параметров в циклах Sinumerik (например, CYCLE952(...)). С D6 SHIFT вводит знак сравнения «<».", related: ["D6", "B4.6"] });
+    addKey("B4.6", { title: "Точка с запятой ; / Двоеточие :", en: "Semicolon (Comment) / Colon", main: ";", shift: ":", desc: "В Sinumerik символ «;» начинает комментарий в строке УП (всё после него игнорируется ЧПУ). С D6 SHIFT вводит двоеточие «:» (главный кадр или метка).", tip: "Ставьте «;» перед пояснениями в G-коде, чтобы программа легко читалась наладчиком.", related: ["D6"] });
+    addKey("B4.7", { title: "Пробел / Смена знака (+/-)", en: "Space / Sign Toggle (+/-)", icon: "space", shift: "+/-", desc: "В текстовом редакторе вставляет пробел. В числовых полях ShopTurn и таблиц корректоров меняет знак числа (с плюса на минус и обратно).", tip: "Очень удобно при вводе отрицательных координат Z без перетягивания руки к минусу.", related: ["C4.1", "E13"] });
+
+    // --- БЛОК C: Цифровая клавиатура ---
+    const C_KEYS = [
+      ["C1.1","7","&","Цифра 7 / &"],["C1.2","8","*","Цифра 8 / *"],["C1.3","9","(","Цифра 9 / ("],
+      ["C2.1","4","$","Цифра 4 / $"],["C2.2","5","%","Цифра 5 / %"],["C2.3","6","^","Цифра 6 / ^"],
+      ["C3.1","1","!","Цифра 1 / !"],["C3.2","2","@","Цифра 2 / @"],["C3.3","3","#","Цифра 3 / #"],
+      ["C4.1","-","_","Минус − / _"],["C4.2","0",")","Цифра 0 / )"],["C4.3",".",">","Десятичная точка . / >"],
+      ["C5.1","/","?","Слэш / (пропуск кадра / деление)"],["C5.2","=","","Знак равно ="],["C5.3","+","~","Плюс + / ~"]
+    ];
+    C_KEYS.forEach(([code, main, shift, title]) => {
+      let extra = "Ввод значения в числовые поля, координаты и G-код.";
+      if (main === "/") extra = "Знак деления в формулах, а в начале кадра УП (например, /N50 ...) помечает строку для пропуска при активной кнопке SKP (I2).";
+      if (main === ".") extra = "Десятичный разделитель для дробных размеров (например, X49.380, F0.08).";
+      if (main === "=") extra = "Знак присваивания в параметрах Sinumerik (например, LIMS=2500, R1=12.5).";
+      addKey(code, {
+        title,
+        en: `Numpad ${main}`,
+        main,
+        shift,
+        desc: `${extra}${shift ? ` С нажатой D6 (SHIFT) вводит символ «${shift}».` : ""}`,
+        related: main === "/" ? ["I2", "I3", "D6"] : ["E13", "E10"]
+      });
+    });
+
+    // --- БЛОК D: Системные клавиши ЧПУ (HMI) ---
+    addKey("D1", {
+      title: "ALARM CANCEL (Сброс сообщений и ошибок)",
+      en: "Alarm Cancel",
+      icon: "alarmCancel",
+      tiny: "ALARM\nCANCEL",
+      status: "core",
+      desc: "Квитирует (сбрасывает) текущие аварийные сообщения и предупреждения ЧПУ/PLC после устранения причины сбоя.",
+      tip: "Если ошибка не уходит по D1 — устраните причину и нажмите также F4.2 (RESET).",
+      related: ["F4.2", "D9", "A2"]
+    });
+    addKey("D2", {
+      title: "HELP (Контекстная справка)",
+      en: "Help",
+      icon: "help",
+      tiny: "HELP",
+      desc: "Открывает встроенную справочную систему Sinumerik по текущему окну, коду ошибки, G-функции или параметру цикла.",
+      tip: "Наведите курсор на непонятную ошибку в списке тревог (D9) и нажмите D2 — стойка покажет причину и способ устранения.",
+      related: ["D9", "D4"]
+    });
+    addKey("D3", {
+      title: "MACHINE (Экран «Станок»)",
+      en: "Machine Area",
+      icon: "machine",
+      tiny: "MACHINE",
+      status: "core",
+      desc: "Возвращает на главный рабочий экран станка (координаты X/Z, остаток пути, активный инструмент, шпиндель, подача, T/S/M).",
+      tip: "Самая частая кнопка для быстрого возврата к контролю обработки из любого меню.",
+      related: ["D4", "D5", "D8"]
+    });
+    addKey("D4", {
+      title: "PROGRAM (Текущая программа)",
+      en: "Program Editor",
+      icon: "program",
+      tiny: "PROGRAM",
+      status: "core",
+      desc: "Открывает редактор активной управляющей программы (ShopTurn или ISO G-код) для просмотра и правки кадров.",
+      related: ["D8", "D3", "E12"]
+    });
+    addKey("D5", {
+      title: "OFFSET (Инструменты и нули детали)",
+      en: "Parameter / Offset",
+      tiny: "OFFSET",
+      status: "core",
+      desc: "Открывает раздел параметров: список инструментов (геометрия, износ, радиус R, квадрант), смещения нулевой точки (G54–G57) и R-параметры.",
+      tip: "Все поправки размеров на сотки вносите во вкладку «Износ» (Wear), не меняя базовую геометрию резца.",
+      related: ["D3", "E13"]
+    });
+    addKey("D6", {
+      title: "SHIFT (Верхний регистр / 2-я функция)",
+      en: "Shift Key",
+      icon: "shift",
+      tiny: "SHIFT",
+      desc: "Переключает ввод на дополнительные символы, напечатанные в левом верхнем углу клавиш блоков B и C, а также меняет направление TAB.",
+      related: ["B4.1", "B4.6", "B4.5"]
+    });
+    addKey("D7", {
+      title: "CHANNEL (Переключение канала)",
+      en: "Channel Switch",
+      icon: "channel",
+      tiny: "CHANNEL",
+      status: "option",
+      desc: "Переключает отображение между каналами ЧПУ на многоканальных станках. На стандартном одноканальном CTX 310 ecoline обычно не требуется.",
+      related: ["D3"]
+    });
+    addKey("D8", {
+      title: "PROGRAM MANAGER (Диспетчер программ)",
+      en: "Program Manager",
+      tiny: "PROGRAM\nMANAGER",
+      status: "core",
+      desc: "Открывает файловый менеджер стойки: папки деталей, локальный диск, USB-флешка, копирование, создание и выбор программы на исполнение.",
+      tip: "Чтобы запустить новую программу с флешки — скопируйте её в память ЧПУ (Детали/УП) и нажмите софткей «Выбрать».",
+      related: ["D4", "D3"]
+    });
+    addKey("D9", {
+      title: "ALARM / DIAGNOSTICS (Диагностика и тревоги)",
+      en: "Diagnostics / Alarms",
+      icon: "alarm",
+      tiny: "ALARM",
+      desc: "Открывает журнал активных ошибок ЧПУ/PLC, историю сообщений и сервисные экраны диагностики.",
+      related: ["D1", "D2"]
+    });
+    addKey("D10", {
+      title: "CUSTOM (Меню пользователя DMG)",
+      en: "Custom Screen",
+      tiny: "CUSTOM",
+      desc: "Открывает фирменные экраны производителя DMG MORI (настройки зажима патрона, задней бабки, счётчики, сервисные страницы).",
+      related: ["G1.1", "G3.4", "G2.3"]
+    });
+
+    // --- БЛОК E: Навигация и редактирование ---
+    addKey("E1", { title: "NEXT WINDOW (Следующее окно)", en: "Next Window", icon: "nextWin", tiny: "NEXT\nWINDOW", desc: "Переключает фокус ввода между активными областями экрана (например, между окном программы, полем T/S/M и списком шагов).", related: ["B4.1", "E5"] });
+    addKey("E2", { title: "Стрелка вверх ↑", en: "Cursor Up", icon: "triUp", variant: "key-blue", desc: "Перемещение курсора на строку или поле вверх в меню, таблицах и редакторе программ.", related: ["E8", "E4", "E6"] });
+    addKey("E3", { title: "PAGE UP (Страница вверх)", en: "Page Up", icon: "pageUp", tiny: "PAGE\nUP", desc: "Быстрая прокрутка длинной программы, таблицы инструментов или журнала ошибок на один экран вверх.", related: ["E9", "E2"] });
+    addKey("E4", { title: "Стрелка влево ←", en: "Cursor Left", icon: "triLeft", variant: "key-blue", desc: "Перемещение курсора влево по символам, столбцам таблицы или сворачивание ветки дерева в диспетчере программ.", related: ["E6", "E2", "E8"] });
+    addKey("E5", { title: "SELECT (Выбор / Переключение опции)", en: "Select Toggle", icon: "select", tiny: "SELECT", variant: "key-blue", status: "core", desc: "Перебирает варианты в выпадающих списках (например, M3/M4, G96/G97, черновая/чистовая, тип обработки) и отмечает файлы/строки.", tip: "Незаменимая кнопка в ShopTurn: если в поле есть иконка со стрелкой по кругу — менять его нужно именно через E5 (SELECT).", related: ["E13", "E4", "E6"] });
+    addKey("E6", { title: "Стрелка вправо →", en: "Cursor Right", icon: "triRight", variant: "key-blue", desc: "Перемещение курсора вправо, раскрытие папки в Program Manager или открытие вложенного шага цикла в ShopTurn.", related: ["E4", "E5"] });
+    addKey("E7", { title: "END (Конец строки / списка)", en: "End", tiny: "END", desc: "Перемещает курсор в конец текущей строки текста или в конец списка/программы.", related: ["E3", "E9"] });
+    addKey("E8", { title: "Стрелка вниз ↓", en: "Cursor Down", icon: "triDown", variant: "key-blue", desc: "Перемещение курсора на строку или поле вниз.", related: ["E2", "E4", "E6"] });
+    addKey("E9", { title: "PAGE DOWN (Страница вниз)", en: "Page Down", icon: "pageDown", tiny: "PAGE\nDOWN", desc: "Быстрая прокрутка программы или таблицы на один экран вниз.", related: ["E3", "E8"] });
+    addKey("E10", { title: "BACKSPACE (Удалить слева)", en: "Backspace", icon: "backspace", tiny: "BACKSPACE", desc: "Удаляет один символ слева от курсора при редактировании чисел, координат и текста.", related: ["E11", "E13"] });
+    addKey("E11", { title: "DEL (Удалить справа)", en: "Delete", tiny: "DEL", desc: "Удаляет символ справа от курсора либо удаляет выделенный элемент/блок.", related: ["E10", "E12"] });
+    addKey("E12", { title: "INSERT (Вставить / Редактировать)", en: "Insert / Edit", icon: "insert", tiny: "INSERT", desc: "Активирует режим редактирования значения в ячейке таблицы, вставляет новую строку или открывает режим правки.", related: ["E13", "E11"] });
+    addKey("E13", { title: "INPUT (Ввод / Подтвердить)", en: "Input / Enter", icon: "input", tiny: "INPUT", variant: "key-yellow", status: "core", desc: "Подтверждает введённое значение, применяет параметры цикла/корректора, открывает выделенную программу или переносит строку в редакторе.", tip: "Всегда завершайте ввод нового корректора или координаты нажатием жёлтой клавиши E13, иначе стойка не сохранит число.", related: ["E5", "E12", "D5"] });
+
+    // --- БЛОК F: Режимы работы и управление циклом ---
+    addKey("F1.1", {
+      title: "Режим JOG (Ручное управление)",
+      en: "JOG Mode (Manual)",
+      icon: "jog",
+      status: "core",
+      desc: "Переводит станок в ручной режим: можно двигать оси кнопками блока H или маховичком A3, проворачивать револьвер (G1.3), измерять инструмент и выполнять ручные команды T/S/M.",
+      related: ["F4.3", "A3", "H3.2", "G1.3"]
+    });
+    addKey("F1.2", {
+      title: "TEACH IN (Обучение) — не активна",
+      en: "Teach In (Not active on CTX 310)",
+      icon: "teach",
+      status: "inactive",
+      desc: "Стандартная клавиша Sinumerik для записи точек вручную. По официальному руководству DMG MORI CTX 310 ecoline эта кнопка не используется (без функции).",
+      related: ["F1.1", "F2.1"]
+    });
+    addKey("F1.3", {
+      title: "REF (Выход в референтную точку)",
+      en: "Reference Point Approach",
+      icon: "ref",
+      desc: "Режим выхода осей в машинный ноль. На CTX 310 ecoline установлены абсолютные датчики, поэтому ежедневное реферирование при включении обычно не требуется (только после сервисных работ).",
+      related: ["F1.1", "D3"]
+    });
+    addKey("F2.1", {
+      title: "Режим MDA / MDI (Ручной ввод команд ISO)",
+      en: "MDA / MDI Mode",
+      icon: "mda",
+      status: "core",
+      desc: "Позволяет быстро написать и выполнить несколько коротких команд G/M-кода без создания отдельного файла программы (например, G97 S800 M3 или выход в точку смены T1 D1).",
+      tip: "После ввода строк в MDA запуск осуществляется зелёной кнопкой F6 (Cycle Start).",
+      related: ["F6", "F5", "F4.2"]
+    });
+    addKey("F2.2", {
+      title: "Режим AUTO (Автоматическая отработка УП)",
+      en: "AUTO Mode",
+      icon: "auto",
+      status: "core",
+      desc: "Основной рабочий режим выполнения выбранной управляющей программы детали. Запуск — кнопкой F6 (Cycle Start), пауза — F5 (Cycle Stop).",
+      tip: "Перед первым запуском детали в AUTO проверьте A4 (потенциометр) и при необходимости включите покадровый режим F3.1.",
+      related: ["F6", "F5", "F3.1", "F3.3"]
+    });
+    addKey("F2.3", {
+      title: "REPOS (Возврат на контур)",
+      en: "REPOS (Repositioning)",
+      icon: "repos",
+      desc: "Используется после прерывания программы (F5) и ручного отвода инструмента в JOG (например, для осмотра пластины или удаления стружки): помогает вернуть резец в точку прерывания.",
+      related: ["F1.1", "F2.2", "F5"]
+    });
+    addKey("F3.1", {
+      title: "SINGLE BLOCK (Покадровый режим)",
+      en: "Single Block (SBL)",
+      icon: "sbl",
+      status: "core",
+      desc: "Включает пошаговое выполнение программы: после каждого кадра станок останавливается и ждёт повторного нажатия F6 (Cycle Start).",
+      tip: "Обязательный режим при отладке новой программы вместе со сниженным потенциометром A4.",
+      related: ["F6", "F2.2", "A4", "F3.3"]
+    });
+    addKey("F3.2", {
+      title: "Клавиша // — не активна на CTX 310",
+      en: "No Function on CTX 310 ecoline",
+      icon: "slashes",
+      status: "inactive",
+      desc: "По официальному руководству оператора DMG MORI CTX 310 ecoline эта физическая клавиша не имеет функции. Режим холостой подачи (DRY) и тестовые опции включаются через экранный софткей «Управление программой».",
+      related: ["F3.1", "I1", "I2"]
+    });
+    addKey("F3.3", {
+      title: "Ограничение быстрого хода G0 до 50%",
+      en: "Rapid Traverse Limit 50%",
+      icon: "rapid50",
+      status: "core",
+      desc: "Ограничивает максимальную скорость ускоренных перемещений G0 половиной от паспортной (50%), повышая безопасность при отладке и подходе инструмента к заготовке.",
+      related: ["A4", "F3.1", "H4.2"]
+    });
+    addKey("F4.1", {
+      title: "Блокировка подачи (Feed Hold / Стоп подач)",
+      en: "Feed Stop / Feed Hold",
+      icon: "feedStop",
+      status: "warn",
+      desc: "Приостанавливает движение всех осей подачи без остановки шпинделя. Повторное нажатие снимает блокировку подачи.",
+      tip: "Удобно для краткого визуального контроля, но не оставляйте резец прижатым к вращающейся детали надолго — это затирает пластину.",
+      related: ["F5", "A4", "F6"]
+    });
+    addKey("F4.2", {
+      title: "RESET (Сброс программы и ошибок)",
+      en: "NC Reset",
+      icon: "reset",
+      variant: "key-red",
+      status: "danger",
+      desc: "Прерывает текущую программу, останавливает шпиндель/СОЖ, возвращает программу в начало и сбрасывает активные системные ошибки ЧПУ.",
+      tip: "После нажатия RESET посреди цикла просто продолжить с того же кадра нельзя — потребуется запуск сначала или поиск кадра (Block Search).",
+      related: ["F5", "D1", "A2"]
+    });
+    addKey("F4.3", {
+      title: "Активация электронного маховичка (A3)",
+      en: "Activate Handwheel",
+      icon: "handwheel",
+      status: "core",
+      desc: "Включает/отключает управление перемещением выбранной оси с помощью поворотного маховичка A3 (в режиме JOG).",
+      related: ["A3", "F1.1"]
+    });
+    addKey("F5", {
+      title: "CYCLE STOP (Пауза цикла)",
+      en: "NC Stop / Cycle Stop",
+      icon: "cycleStop",
+      variant: "key-red-framed",
+      status: "warn",
+      desc: "Плавно приостанавливает выполнение управляющей программы в режимах AUTO или MDA. Цикл можно продолжить с места остановки кнопкой F6 (Cycle Start).",
+      related: ["F6", "F4.2", "F2.3", "F4.1"]
+    });
+    addKey("F6", {
+      title: "CYCLE START (Запуск цикла)",
+      en: "NC Start / Cycle Start",
+      icon: "cycleStart",
+      variant: "key-green-framed",
+      status: "core",
+      desc: "Запускает выполнение программы в AUTO, отработку кадра в MDA или следующий кадр в покадровом режиме F3.1 (требуется закрытая дверь рабочей зоны).",
+      tip: "Перед нажатием F6 убедитесь, что выбран нужный инструмент/установ, заготовка зажата и A4 выставлен безопасно.",
+      related: ["F5", "F2.2", "F3.1", "A4"]
+    });
+
+    // --- БЛОК G: Технологические и сервисные функции ---
+    addKey("G1.1", {
+      title: "Ярлык настроек зажима патрона / Custom",
+      en: "Chuck Clamping Settings / Custom Shortcut",
+      icon: "chuckInfo",
+      desc: "Быстрый переход к экрану параметров зажима патрона (давление, контроль хода кулачков) и меню пользователя Custom.",
+      related: ["D10", "G1.4"]
+    });
+    addKey("G1.2", {
+      title: "Сервисная функция (только техобслуживание)",
+      en: "Maintenance / Service Only",
+      icon: "serviceBox",
+      status: "warn",
+      desc: "Клавиша предназначена исключительно для сервисных инженеров и технического обслуживания станка. В обычной работе оператора не применяется.",
+      related: ["G1.1", "D9"]
+    });
+    addKey("G1.3", {
+      title: "Поворот револьверной головки (Индексация)",
+      en: "Turret Indexing (Manual)",
+      icon: "turret",
+      status: "core",
+      desc: "В ручном режиме JOG поворачивает револьверную головку на следующую позицию инструмента (при безопасном отводе суппорта от патрона и задней бабки).",
+      tip: "Перед поворотом револьвера вручную убедитесь, что длинные расточные оправки и свёрла не заденут патрон или заднюю бабку!",
+      related: ["F1.1", "D5"]
+    });
+    addKey("G1.4", {
+      title: "Режим зажима патрона: наружный / внутренний",
+      en: "Chuck Clamping Direction (OD / ID)",
+      icon: "chuckDir",
+      status: "warn",
+      desc: "Переключает направление рабочего зажима кулачков гидравлического патрона — зажим снаружи (на сжим) или изнутри в отверстие (на разжим).",
+      tip: "Переключается только при остановленном шпинделе и открытой двери / в режиме наладки. Неверный режим не даст запустить цикл!",
+      related: ["G1.1", "J1"]
+    });
+    addKey("G2.1", {
+      title: "Включить подачу СОЖ",
+      en: "Coolant ON",
+      icon: "coolantOn",
+      status: "core",
+      desc: "Принудительно включает насос подачи смазочно-охлаждающей жидкости в рабочую зону (вручную или поверх программы).",
+      related: ["G3.1"]
+    });
+    addKey("G2.2", {
+      title: "P0 — не активна на CTX 310",
+      en: "P0 (No function on CTX 310)",
+      main: "P0",
+      status: "inactive",
+      desc: "По официальному руководству оператора DMG MORI CTX 310 ecoline клавиша P0 не задействована (без функции).",
+      related: ["G1.3"]
+    });
+    addKey("G2.3", {
+      title: "Счётчик деталей за смену",
+      en: "Workpiece Counter",
+      icon: "counter",
+      desc: "Открывает экран счётчика изготовленных деталей и задания планового количества партии (по достижении которого цикл останавливается).",
+      related: ["G2.4", "D10"]
+    });
+    addKey("G2.4", {
+      title: "Счётчик часов работы",
+      en: "Operating Hours Counter",
+      icon: "clock",
+      desc: "Открывает экран статистики времени работы станка (включённое время, время цикла, наработка шпинделя).",
+      related: ["G2.3", "D10"]
+    });
+    addKey("G3.1", {
+      title: "Выключить подачу СОЖ",
+      en: "Coolant OFF",
+      icon: "coolantOff",
+      status: "core",
+      desc: "Выключает подачу смазочно-охлаждающей жидкости.",
+      related: ["G2.1"]
+    });
+    addKey("G3.2", {
+      title: "Увеличить обороты шпинделя (+%, до 120%)",
+      en: "Spindle Speed Override + (up to 120%)",
+      icon: "spindleUp",
+      status: "core",
+      desc: "Пошагово увеличивает частоту вращения главного шпинделя от запрограммированного значения до 120% (применяется для подбора режимов и гашения вибраций).",
+      tip: "При нарезании резьбы (G33/CYCLE97/99) коррекция оборотов стойкой автоматически блокируется на 100%.",
+      related: ["G4.2", "G5.2"]
+    });
+    addKey("G3.3", {
+      title: "Блокировка вращения шпинделя",
+      en: "Spindle Lock / Clamp",
+      icon: "spindleLock",
+      status: "warn",
+      desc: "Активирует тормоз/фиксацию шпинделя от проворачивания (используется при работе с осью C или при смене/обслуживании оснастки).",
+      related: ["H1.2", "H2.1", "H2.3"]
+    });
+    addKey("G3.4", {
+      title: "Настройка и программирование задней бабки",
+      en: "Tailstock Setup",
+      icon: "tailstockCfg",
+      desc: "Открывает меню настройки положений и усилия прижима гидравлической задней бабки.",
+      related: ["J2", "J3", "D10"]
+    });
+    addKey("G4.1", {
+      title: "Включить конвейер стружки",
+      en: "Chip Conveyor ON",
+      icon: "convOn",
+      status: "core",
+      desc: "Запускает непрерывную (или интервальную) работу стружкоуборочного конвейера на выгрузку стружки.",
+      related: ["G5.1", "J4", "J5"]
+    });
+    addKey("G4.2", {
+      title: "Сброс оборотов шпинделя на 100%",
+      en: "Spindle Speed Override 100%",
+      icon: "spindle100",
+      status: "core",
+      desc: "Мгновенно возвращает коррекцию частоты вращения шпинделя точно на номинальные 100% от заданного в программе значения.",
+      related: ["G3.2", "G5.2"]
+    });
+    addKey("G4.3", {
+      title: "Safety Integrated (Тест безопасности)",
+      en: "Safety Integrated / ProSafe Test",
+      icon: "safety",
+      status: "danger",
+      desc: "Запускает обязательный периодический тест системы безопасности Siemens Safety Integrated (проверка тормозов и контуров безопасности по запросу стойки).",
+      tip: "Если стойка выдала напоминание о тесте безопасности — выполните его при свободной рабочей зоне кнопкой G4.3.",
+      related: ["A1", "A2", "D1"]
+    });
+    addKey("G4.4", { title: "Резервная клавиша (без функции)", en: "Unassigned / Spare", status: "inactive", desc: "Свободная (резервная) клавиша — не используется в стандартной комплектации CTX 310 ecoline." });
+    addKey("G5.1", {
+      title: "Выключить конвейер стружки",
+      en: "Chip Conveyor OFF",
+      icon: "convOff",
+      status: "core",
+      desc: "Останавливает стружкоуборочный конвейер.",
+      related: ["G4.1", "J4", "J5"]
+    });
+    addKey("G5.2", {
+      title: "Уменьшить обороты шпинделя (−%, до 50%)",
+      en: "Spindle Speed Override − (down to 50%)",
+      icon: "spindleDown",
+      status: "core",
+      desc: "Пошагово снижает частоту вращения шпинделя до 50% от запрограммированного значения — помогает быстро погасить дробление/вибрацию при точении.",
+      related: ["G4.2", "G3.2"]
+    });
+    addKey("G5.3", { title: "Резервная клавиша (без функции)", en: "Unassigned / Spare", status: "inactive", desc: "Свободная (резервная) клавиша — не используется в стандартной комплектации CTX 310 ecoline." });
+    addKey("G5.4", { title: "Резервная клавиша (без функции)", en: "Unassigned / Spare", status: "inactive", desc: "Свободная (резервная) клавиша — не используется в стандартной комплектации CTX 310 ecoline." });
+
+    // --- БЛОК H: Шпиндель и ручные оси ---
+    addKey("H1.1", {
+      title: "Пуск шпинделя против часовой стрелки (M4)",
+      en: "Spindle Start CCW (M4)",
+      icon: "spCCW",
+      status: "core",
+      desc: "Запускает вращение главного шпинделя (или приводного инструмента при выборе I4) против часовой стрелки в ручном режиме JOG.",
+      related: ["H1.2", "H1.3", "I4"]
+    });
+    addKey("H1.2", {
+      title: "Стоп шпинделя (M5)",
+      en: "Spindle Stop (M5)",
+      icon: "spStop",
+      variant: "key-red",
+      status: "danger",
+      desc: "Останавливает вращение главного шпинделя (или приводного инструмента) в ручном режиме.",
+      related: ["H1.1", "H1.3", "F5"]
+    });
+    addKey("H1.3", {
+      title: "Пуск шпинделя по часовой стрелке (M3)",
+      en: "Spindle Start CW (M3)",
+      icon: "spCW",
+      status: "core",
+      desc: "Запускает вращение главного шпинделя (или приводного инструмента при выборе I4) по часовой стрелке в ручном режиме JOG.",
+      related: ["H1.2", "H1.1", "I4"]
+    });
+    addKey("H2.1", {
+      title: "Вращение шпинделя / оси C против часовой (вручную)",
+      en: "Manual Spindle / C-Axis CCW",
+      icon: "cCCW",
+      desc: "Поворачивает шпиндель (ось C) против часовой стрелки, пока удерживается кнопка (в режиме JOG).",
+      related: ["H2.3", "I4", "F1.1"]
+    });
+    addKey("H2.2", { title: "Резервная клавиша (без функции)", en: "Unassigned / Spare", status: "inactive", desc: "Свободная (резервная) клавиша без назначенной функции на CTX 310 ecoline." });
+    addKey("H2.3", {
+      title: "Вращение шпинделя / оси C по часовой (вручную)",
+      en: "Manual Spindle / C-Axis CW",
+      icon: "cCW",
+      desc: "Поворачивает шпиндель (ось C) по часовой стрелке, пока удерживается кнопка (в режиме JOG).",
+      related: ["H2.1", "I4", "F1.1"]
+    });
+    addKey("H3.1", {
+      title: "Ось B− — недоступна на CTX 310 ecoline",
+      en: "B-Axis CCW (Not available on CTX 310)",
+      icon: "bCCW",
+      status: "inactive",
+      desc: "Поворот оси B. По руководству DMG MORI ось B отсутствует в линейке CTX 310 ecoline / CTX 510 ecoline.",
+      related: ["H5.3"]
+    });
+    addKey("H3.2", {
+      title: "Ручное перемещение по оси +X (от центра вверх)",
+      en: "Jog Axis +X",
+      icon: "arrowUp",
+      status: "core",
+      desc: "Перемещает револьверную головку вверх от оси вращения (увеличение диаметра X) в режиме JOG. Совместно с H4.2 — на быстром ходу.",
+      related: ["H5.2", "H4.2", "F1.1"]
+    });
+    addKey("H3.3", {
+      title: "Ручное перемещение по оси +Y (опция)",
+      en: "Jog Axis +Y (Optional)",
+      icon: "arrowUpRight",
+      status: "option",
+      desc: "Перемещение по оси +Y в режиме JOG. Работает только на станках, оснащённых опциональной осью Y.",
+      related: ["H5.1", "H4.2"]
+    });
+    addKey("H4.1", {
+      title: "Ручное перемещение по оси −Z (влево, к патрону)",
+      en: "Jog Axis −Z",
+      icon: "arrowLeft",
+      status: "core",
+      desc: "Перемещает суппорт влево вдоль оси шпинделя (в сторону патрона) в режиме JOG. Будьте внимательны при сближении с заготовкой!",
+      related: ["H4.3", "H4.2", "A4"]
+    });
+    addKey("H4.2", {
+      title: "Быстрый ход в JOG (Rapid Traverse Overlay)",
+      en: "Rapid Traverse in JOG",
+      icon: "rapidWave",
+      status: "warn",
+      desc: "Ускоряет ручное перемещение оси до скорости быстрого хода G0, если удерживать эту клавишу одновременно с любой кнопкой направления оси (X/Z/Y).",
+      tip: "Не используйте быстрый ход H4.2 вблизи патрона или заготовки — сначала проверьте уровень на потенциометре A4.",
+      related: ["H3.2", "H5.2", "H4.1", "H4.3", "A4"]
+    });
+    addKey("H4.3", {
+      title: "Ручное перемещение по оси +Z (вправо, от патрона)",
+      en: "Jog Axis +Z",
+      icon: "arrowRight",
+      status: "core",
+      desc: "Перемещает суппорт вправо от патрона (в сторону задней бабки) в режиме JOG.",
+      related: ["H4.1", "H4.2", "F1.1"]
+    });
+    addKey("H5.1", {
+      title: "Ручное перемещение по оси −Y (опция)",
+      en: "Jog Axis −Y (Optional)",
+      icon: "arrowDownLeft",
+      status: "option",
+      desc: "Перемещение по оси −Y в режиме JOG. Активна только при наличии опциональной оси Y на станке.",
+      related: ["H3.3", "H4.2"]
+    });
+    addKey("H5.2", {
+      title: "Ручное перемещение по оси −X (к центру вниз)",
+      en: "Jog Axis −X",
+      icon: "arrowDown",
+      status: "core",
+      desc: "Перемещает револьверную головку вниз к оси вращения (уменьшение диаметра X) в режиме JOG.",
+      related: ["H3.2", "H4.2", "F1.1"]
+    });
+    addKey("H5.3", {
+      title: "Ось B+ — недоступна на CTX 310 ecoline",
+      en: "B-Axis CW (Not available on CTX 310)",
+      icon: "bCW",
+      status: "inactive",
+      desc: "Поворот оси B. По руководству DMG MORI не поддерживается на линейке CTX 310 ecoline.",
+      related: ["H3.1"]
+    });
+
+    // --- БЛОК I: Нижний ряд Siemens ---
+    addKey("I1", {
+      title: "M01 (Условный останов программы)",
+      en: "Optional Stop (M01)",
+      main: "M01",
+      variant: "key-framed",
+      status: "core",
+      desc: "Когда клавиша активна, станок автоматически останавливает программу на каждом встреченном кадре M01 (обычно после смены инструмента) для контроля размеров и стружки. Продолжение — кнопкой F6.",
+      tip: "Всегда включайте M01 при отладке новой программы, чтобы проверять геометрию после каждого резца.",
+      related: ["F6", "F3.1", "I2"]
+    });
+    addKey("I2", {
+      title: "SKP (Пропуск кадров со знаком «/»)",
+      en: "Block Skip (/)",
+      main: "SKP",
+      variant: "key-framed",
+      desc: "При активации ЧПУ игнорирует все кадры программы, начинающиеся с косой черты «/» (например, пропуск повторного торцевания или вспомогательного прохода).",
+      related: ["I3", "C5.1"]
+    });
+    addKey("I3", {
+      title: "SKP7 (Пропуск кадров уровня 7 — «/7»)",
+      en: "Block Skip Level 7 (/7)",
+      main: "SKP7",
+      variant: "key-framed",
+      desc: "Активирует пропуск кадров ISO-программы, помеченных префиксом «/7» (дополнительный независимый уровень условного пропуска строк).",
+      related: ["I2", "C5.1"]
+    });
+    addKey("I4", {
+      title: "Выбор привода для ручного вращения: Шпиндель / Приводной инструмент",
+      en: "Select Manual Drive: Main Spindle / Driven Tool",
+      icon: "spindleSelect",
+      variant: "key-framed",
+      status: "core",
+      desc: "Переключает, какой именно шпиндель будет запускаться ручными кнопками H1.1/H1.3 и H2.1/H2.3 — главный шпиндель патрона или приводной фрезерно-сверлильный инструмент в револьвере.",
+      related: ["H1.1", "H1.2", "H1.3"]
+    });
+    addKey("I5", {
+      title: "Выбор револьвера 1..n — не активна на CTX 310",
+      en: "Turret Selection 1..n (Not active on CTX 310)",
+      icon: "turretSelect",
+      variant: "key-framed",
+      status: "inactive",
+      desc: "Клавиша выбора между несколькими револьверными головками. На одноревольверном CTX 310 ecoline не используется (без функции).",
+      related: ["I4", "G1.3"]
+    });
+
+    // --- БЛОК J: Нижняя планка DMG MORI ---
+    addKey("J1", {
+      title: "Разблокировка / открытие двери рабочей зоны",
+      en: "Unlock Safety Door",
+      variant: "key-glow-white",
+      status: "core",
+      desc: "Разблокирует электромагнитный замок защитной двери кабины после полной остановки шпинделя и осей, позволяя открыть дверь для установки/съёма детали или наладки.",
+      tip: "Светящаяся белая кнопка сигнализирует о готовности/разрешении на открытие двери. Во время вращения шпинделя замок заблокирован механически.",
+      related: ["A1", "G1.4", "J2", "J3"]
+    });
+    addKey("J2", {
+      title: "Перемещение задней бабки влево (к патрону)",
+      en: "Move Tailstock Left (towards chuck)",
+      icon: "tsLeft",
+      variant: "key-framed",
+      status: "warn",
+      desc: "Ручное перемещение гидравлической задней бабки влево (подвод центра к заготовке). По мануалу CTX 310 ecoline работает ТОЛЬКО при открытой двери кабины!",
+      tip: "Следите за положением револьверной головки и плавно подводите центр к центровочному отверстию детали.",
+      related: ["J3", "G3.4", "J1"]
+    });
+    addKey("J3", {
+      title: "Перемещение задней бабки вправо (от патрона)",
+      en: "Move Tailstock Right (away from chuck)",
+      icon: "tsRight",
+      variant: "key-framed",
+      desc: "Ручное отведение гидравлической задней бабки вправо от детали. Работает только при открытой двери рабочей зоны.",
+      related: ["J2", "G3.4", "J1"]
+    });
+    addKey("J4", {
+      title: "Толчковый ход конвейера стружки влево (реверс)",
+      en: "Chip Conveyor Jog Reverse (←)",
+      icon: "convJogLeft",
+      variant: "key-framed",
+      desc: "Двигает ленту стружкоуборочного конвейера в обратном направлении, пока кнопка удерживается — помогает освободить заклинившую стружку.",
+      related: ["J5", "G4.1", "G5.1"]
+    });
+    addKey("J5", {
+      title: "Толчковый ход конвейера стружки вправо (выгрузка)",
+      en: "Chip Conveyor Jog Forward (→)",
+      icon: "convJogRight",
+      variant: "key-framed",
+      desc: "Толчковое движение ленты конвейера в сторону выгрузки стружки в бункер, пока кнопка удерживается нажатой.",
+      related: ["J4", "G4.1", "G5.1"]
+    });
+
+    /* =========================================================================
+       2. ОРИГИНАЛЬНЫЕ SVG-ПИКТОГРАММЫ КЛАВИШ SIEMENS / DMG MORI
+       ========================================================================= */
+    function renderKeyIconSvg(iconName, color = "currentColor") {
+      const s = `stroke="${color}" fill="none" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"`;
+      switch (iconName) {
+        case "tab":
+          return `<svg width="20" height="14" viewBox="0 0 22 14"><path ${s} d="M3 4h11m-3-2.5L14 4l-3 2.5M16 1.5v5M19 10H8m3-2.5L8 10l3 2.5M6 7.5v5"/></svg>`;
+        case "space":
+          return `<svg width="18" height="10" viewBox="0 0 20 10"><path ${s} d="M3 4v3.5h14V4"/></svg>`;
+        case "alarmCancel":
+          return `<svg width="16" height="16" viewBox="0 0 18 18"><circle ${s} cx="9" cy="9" r="6"/><path ${s} d="M4.5 9h9"/></svg>`;
+        case "help":
+          return `<svg width="16" height="16" viewBox="0 0 18 18"><circle ${s} cx="9" cy="9" r="6"/><path ${s} d="M9 8v4"/><circle cx="9" cy="5.6" r="0.9" fill="${color}"/></svg>`;
+        case "machine":
+          return `<svg width="17" height="15" viewBox="0 0 20 18"><path ${s} d="M3 15V4h14v11"/><path ${s} d="M6.5 13V6.8L10 10.6l3.5-3.8V13"/></svg>`;
+        case "program":
+          return `<svg width="17" height="15" viewBox="0 0 20 18"><path ${s} d="M6 4h10v10H6"/><path ${s} d="M6 10.5l-2.5 2 2.5 2"/></svg>`;
+        case "shift":
+          return `<svg width="16" height="16" viewBox="0 0 18 18"><path ${s} d="M9 2.5L3.5 8.5H7v6.5h4V8.5h3.5L9 2.5z"/></svg>`;
+        case "channel":
+          return `<svg width="19" height="15" viewBox="0 0 22 16"><text x="3" y="6.5" fill="${color}" font-size="6.3" font-family="Inter,sans-serif">1...n</text><path ${s} d="M6 8.5v5m-2-2l2 2 2-2M15 13.5v-5m-2 2l2-2 2 2"/></svg>`;
+        case "alarm":
+          return `<svg width="17" height="16" viewBox="0 0 18 18"><path ${s} d="M9 2.6L2.4 14.8h13.2L9 2.6z"/><path ${s} d="M9 7v3.6"/><circle cx="9" cy="12.7" r="0.85" fill="${color}"/></svg>`;
+        case "nextWin":
+          return `<svg width="17" height="14" viewBox="0 0 20 16"><rect ${s} x="2.5" y="2" width="15" height="12" rx="1"/><path ${s} d="M2.5 6h15M10 6v8"/></svg>`;
+        case "pageUp":
+          return `<svg width="15" height="13" viewBox="0 0 18 16"><path ${s} d="M4 13.5V3h7l3 3v7.5H4z"/><path ${s} d="M9 11V6.5m-2 2L9 6.5l2 2"/></svg>`;
+        case "pageDown":
+          return `<svg width="15" height="13" viewBox="0 0 18 16"><path ${s} d="M4 2.5V13h10V5.5l-3-3H4z"/><path ${s} d="M9 5.5V10m-2-2L9 10l2-2"/></svg>`;
+        case "triUp":
+          return `<svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 3.5L13 11.5H3L8 3.5z" fill="${color}"/></svg>`;
+        case "triDown":
+          return `<svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 12.5L3 4.5h10L8 12.5z" fill="${color}"/></svg>`;
+        case "triLeft":
+          return `<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3.5 8l8-5v10l-8-5z" fill="${color}"/></svg>`;
+        case "triRight":
+          return `<svg width="14" height="14" viewBox="0 0 16 16"><path d="M12.5 8l-8 5V3l8 5z" fill="${color}"/></svg>`;
+        case "select":
+          return `<svg width="18" height="15" viewBox="0 0 20 18"><path ${s} d="M6.2 4.8A5.8 5.8 0 1 0 13.8 4.8"/><path ${s} d="M12.2 3.2l2 1.8-2.3 1.4"/></svg>`;
+        case "backspace":
+          return `<svg width="19" height="12" viewBox="0 0 22 14"><path ${s} d="M18 7H4m3.5-3.2L4 7l3.5 3.2"/></svg>`;
+        case "insert":
+          return `<svg width="16" height="14" viewBox="0 0 18 16"><path ${s} d="M3.5 3h11v10h-11z"/><path ${s} d="M9 5.5v5M6.5 8h5"/></svg>`;
+        case "input":
+          return `<svg width="18" height="16" viewBox="0 0 22 18"><path ${s} d="M11 2l8 7-8 7-8-7 8-7z"/><path ${s} d="M6.5 9h8.2m-2.7-2.6L14.7 9 12 11.6"/></svg>`;
+        case "jog":
+          return `<svg width="24" height="22" viewBox="0 0 28 24"><path ${s} d="M4 10l2.5-6L9 10l2.5-6L14 10l2.5-6L19 10M6 17.5c1.5 3 4.5 3 6 0s4.5-3 6 0 4.5 3 6 0"/></svg>`;
+        case "teach":
+          return `<svg width="22" height="20" viewBox="0 0 26 22"><path ${s} d="M5 17c1-8 5-12 12-12"/><path ${s} d="M14 3l3 2-2.5 2.5M14 17l3-6 4 4"/></svg>`;
+        case "ref":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><circle ${s} cx="12" cy="11" r="4"/><path ${s} d="M12 3v16M4 11h16"/><path d="M12 7a4 4 0 0 1 4 4h-4V7zM12 15a4 4 0 0 1-4-4h4v4z" fill="${color}"/></svg>`;
+        case "mda":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><rect ${s} x="4" y="3" width="16" height="16" rx="1.5"/><rect ${s} x="8" y="7" width="8" height="8"/><circle cx="12" cy="11" r="1.4" fill="${color}"/></svg>`;
+        case "auto":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><rect ${s} x="4" y="3" width="16" height="16" rx="1.5"/><path ${s} d="M12 3.5l7.5 7.5-7.5 7.5-7.5-7.5L12 3.5z"/><circle cx="12" cy="11" r="1.4" fill="${color}"/></svg>`;
+        case "repos":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><path ${s} d="M5 17l9-9 4 4-9 9H5v-4zM14 8l2-2 4 4-2 2"/><path ${s} d="M4 19h16"/></svg>`;
+        case "sbl":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><rect ${s} x="4" y="4" width="16" height="14" rx="1"/><path ${s} d="M7 11h8.5m-2.5-2.6L15.8 11 13 13.6"/></svg>`;
+        case "slashes":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><path ${s} stroke-width="1.7" d="M8.5 17L13 5M13.5 17L18 5"/></svg>`;
+        case "rapid50":
+          return `<svg width="24" height="22" viewBox="0 0 28 24"><text x="10" y="9.5" fill="${color}" font-size="8.5" font-weight="600">%</text><path ${s} d="M4 19l2.5-5.5L9 19l2.5-5.5L14 19l2.5-5.5L19 19l2.5-5.5L24 19"/></svg>`;
+        case "feedStop":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><rect ${s} x="4" y="4" width="16" height="14" rx="1"/><path ${s} d="M6.5 11h8m-2.4-2.5L14.5 11l-2.4 2.5M17 7.5v7"/></svg>`;
+        case "reset":
+          return `<svg width="24" height="20" viewBox="0 0 28 22"><path ${s} d="M3 14l2.5-6 2.5 6 2.5-6 2.5 6"/><circle ${s} cx="20.5" cy="11" r="4.5"/><path ${s} d="M17.3 14.2l6.4-6.4"/></svg>`;
+        case "handwheel":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><circle ${s} cx="12" cy="12" r="8"/><path ${s} d="M12 12V4.5M12 12l6.2 4.2M12 12l-6.2 4.2"/><circle cx="12" cy="12" r="1.5" fill="${color}"/></svg>`;
+        case "cycleStop":
+          return `<svg width="20" height="20" viewBox="0 0 22 22"><circle ${s} stroke-width="1.6" cx="11" cy="11" r="7.5"/><path ${s} stroke-width="1.6" d="M7.5 8.5h7L11 15l-3.5-6.5z"/></svg>`;
+        case "cycleStart":
+          return `<svg width="20" height="20" viewBox="0 0 22 22"><path ${s} stroke-width="1.6" d="M11 3l7.5 8-7.5 8-7.5-8L11 3z"/><path ${s} stroke-width="1.6" d="M11 6.5v9"/></svg>`;
+        case "chuckInfo":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><rect ${s} x="4" y="3" width="16" height="16" rx="1.5"/><text x="9" y="14.5" fill="${color}" font-size="10.5" font-weight="600">?</text></svg>`;
+        case "serviceBox":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><rect ${s} x="4" y="5" width="14" height="12" rx="1.5"/><path ${s} d="M18 8h2.5v6H18"/><text x="8.5" y="14" fill="${color}" font-size="9.5" font-weight="600">?</text></svg>`;
+        case "turret":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><circle ${s} cx="12" cy="11" r="4.8"/><circle ${s} cx="12" cy="11" r="1.6"/><path ${s} d="M12 3.5v2.2M12 16.3v2.2M4.5 11h2.2M17.3 11h2.2M6.8 5.8l1.6 1.6M15.6 14.6l1.6 1.6M17.2 5.8l-1.6 1.6M8.4 14.6l-1.6 1.6"/></svg>`;
+        case "chuckDir":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><path ${s} d="M5 4v14M19 4v14M8.5 7h7v8h-7z"/><path ${s} d="M12 9v4M9.5 11h5"/></svg>`;
+        case "coolantOn":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M21 7H9a3 3 0 0 0-3 3v2M14 4v3M11.5 4h5"/><path ${s} d="M6 15.5c1.2 1.8 1.2 3 0 3s-1.2-1.2 0-3z"/><text x="14.5" y="20" fill="${color}" font-size="8.5" font-weight="600">1</text></svg>`;
+        case "coolantOff":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M21 7H9a3 3 0 0 0-3 3v2M14 4v3M11.5 4h5"/><path ${s} d="M6 15.5c1.2 1.8 1.2 3 0 3s-1.2-1.2 0-3z"/><text x="14.5" y="20" fill="${color}" font-size="8.5" font-weight="600">0</text></svg>`;
+        case "counter":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><circle ${s} cx="12" cy="7.5" r="3"/><rect ${s} x="3.5" y="13" width="17" height="7" rx="1"/><text x="5.5" y="18.6" fill="${color}" font-size="6.4" font-weight="600">1 2 3</text></svg>`;
+        case "clock":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><circle ${s} cx="12" cy="12" r="7.5"/><path ${s} d="M12 7.5V12l3.4 2.2"/></svg>`;
+        case "spindleUp":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M5 7h12v5H5zM17 8.2h3v2.6h-3"/><path ${s} d="M8 20v-6m-2 2l2-2 2 2"/><text x="14" y="20" fill="${color}" font-size="8.5" font-weight="600">%</text></svg>`;
+        case "spindle100":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M5 6h12v5H5zM17 7.2h3v2.6h-3"/><text x="3.5" y="20.5" fill="${color}" font-size="7.6" font-weight="600">100%</text></svg>`;
+        case "spindleDown":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M5 7h12v5H5zM17 8.2h3v2.6h-3"/><path ${s} d="M8 14v6m-2-2l2 2 2-2"/><text x="14" y="20" fill="${color}" font-size="8.5" font-weight="600">%</text></svg>`;
+        case "spindleLock":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><path ${s} d="M4 6h9v10H4zM13 8h3v6h-3"/><path ${s} d="M16 4v14"/><text x="18" y="19" fill="${color}" font-size="7.5" font-weight="600">4</text></svg>`;
+        case "tailstockCfg":
+          return `<svg width="24" height="20" viewBox="0 0 26 20"><path ${s} d="M4 15h18v-3l-4-6H9v4H4v5z"/></svg>`;
+        case "convOn":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><rect ${s} x="3" y="9" width="20" height="5" rx="2.5"/><path ${s} d="M7 6.5c1-2 3-2 4 0s3 2 4 0 3-2 4 0"/><text x="11" y="21.5" fill="${color}" font-size="8" font-weight="600">1</text></svg>`;
+        case "convOff":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><rect ${s} x="3" y="9" width="20" height="5" rx="2.5"/><path ${s} d="M7 6.5c1-2 3-2 4 0s3 2 4 0 3-2 4 0"/><text x="11" y="21.5" fill="${color}" font-size="8" font-weight="600">0</text></svg>`;
+        case "safety":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><circle ${s} cx="12" cy="12" r="8"/><path ${s} d="M12 6l5.6 9.8H6.4L12 6z"/></svg>`;
+        case "spCCW":
+          return `<svg width="24" height="18" viewBox="0 0 26 20"><path ${s} d="M3 6h9v8H3zM12 8h4v4h-4"/><path ${s} d="M21 6a4 4 0 1 0 0 8"/><path ${s} d="M19.5 4.8L21.5 6l-1.8 1.5"/></svg>`;
+        case "spStop":
+          return `<svg width="24" height="18" viewBox="0 0 26 20"><path ${s} d="M5 6h9v8H5zM14 8h4v4h-4"/><path ${s} d="M21 6v8"/></svg>`;
+        case "spCW":
+          return `<svg width="24" height="18" viewBox="0 0 26 20"><path ${s} d="M14 6h9v8h-9zM10 8h4v4h-4"/><path ${s} d="M5 6a4 4 0 1 1 0 8"/><path ${s} d="M6.5 4.8L4.5 6l1.8 1.5"/></svg>`;
+        case "cCCW":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><path ${s} d="M18 9a7 7 0 0 0-12 0"/><path ${s} d="M6 6.2V9.5h3.2"/><text x="9.5" y="18" fill="${color}" font-size="9" font-weight="600">C</text></svg>`;
+        case "cCW":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><path ${s} d="M6 9a7 7 0 0 1 12 0"/><path ${s} d="M18 6.2V9.5h-3.2"/><text x="9.5" y="18" fill="${color}" font-size="9" font-weight="600">C</text></svg>`;
+        case "bCCW":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><path ${s} d="M18 9a7 7 0 0 0-12 0"/><path ${s} d="M6 6.2V9.5h3.2"/><text x="9.5" y="18" fill="${color}" font-size="9" font-weight="600">B</text></svg>`;
+        case "bCW":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><path ${s} d="M6 9a7 7 0 0 1 12 0"/><path ${s} d="M18 6.2V9.5h-3.2"/><text x="9.5" y="18" fill="${color}" font-size="9" font-weight="600">B</text></svg>`;
+        case "arrowUp":
+          return `<svg width="20" height="22" viewBox="0 0 22 24"><path ${s} d="M11 3.5L5.5 10h3.2v10h4.6V10h3.2L11 3.5z"/></svg>`;
+        case "arrowDown":
+          return `<svg width="20" height="22" viewBox="0 0 22 24"><path ${s} d="M11 20.5l5.5-6.5h-3.2V4H8.7v10H5.5l5.5 6.5z"/></svg>`;
+        case "arrowLeft":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><path ${s} d="M3.5 11l6.5-5.5v3.2h10v4.6H10v3.2L3.5 11z"/></svg>`;
+        case "arrowRight":
+          return `<svg width="22" height="20" viewBox="0 0 24 22"><path ${s} d="M20.5 11L14 5.5v3.2H4v4.6h10v3.2l6.5-5.5z"/></svg>`;
+        case "arrowUpRight":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><path ${s} d="M18 6l-7.5 1 2.2 2.2-6.5 6.5 2.6 2.6 6.5-6.5L17.5 14 18 6z"/></svg>`;
+        case "arrowDownLeft":
+          return `<svg width="22" height="22" viewBox="0 0 24 24"><path ${s} d="M6 18l7.5-1-2.2-2.2 6.5-6.5-2.6-2.6-6.5 6.5L6.5 10 6 18z"/></svg>`;
+        case "rapidWave":
+          return `<svg width="24" height="18" viewBox="0 0 28 20"><path ${s} stroke-width="1.6" d="M3 10c2 6 6 6 8 0s6-6 8 0 4 6 6 0"/></svg>`;
+        case "spindleSelect":
+          return `<svg width="24" height="20" viewBox="0 0 26 22"><path ${s} d="M5 4h11v6H5zM16 5.5h4v3h-4"/><text x="6.5" y="19" fill="${color}" font-size="7" font-weight="600">1..n</text></svg>`;
+        case "turretSelect":
+          return `<svg width="24" height="20" viewBox="0 0 26 22"><path ${s} d="M6 4h14v6H6zM10 4v6M16 4v6"/><text x="6.5" y="19" fill="${color}" font-size="7" font-weight="600">1..n</text></svg>`;
+        case "tsLeft":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M6 13h14v-2.5l-3.5-5H10v3.5H6V13z"/><path ${s} d="M18 19H8m2.5-2.2L8 19l2.5 2.2"/></svg>`;
+        case "tsRight":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><path ${s} d="M6 13h14v-2.5l-3.5-5H10v3.5H6V13z"/><path ${s} d="M8 19h10m-2.5-2.2L18 19l-2.5 2.2"/></svg>`;
+        case "convJogLeft":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><rect ${s} x="4" y="8" width="18" height="4.5" rx="2.2"/><path ${s} d="M7 6c1-1.6 2.5-1.6 3.5 0s2.5 1.6 3.5 0 2.5-1.6 3.5 0"/><path ${s} d="M18 18.5H8m2.5-2.2L8 18.5l2.5 2.2"/></svg>`;
+        case "convJogRight":
+          return `<svg width="24" height="22" viewBox="0 0 26 24"><rect ${s} x="4" y="8" width="18" height="4.5" rx="2.2"/><path ${s} d="M7 6c1-1.6 2.5-1.6 3.5 0s2.5 1.6 3.5 0 2.5-1.6 3.5 0"/><path ${s} d="M8 18.5h10m-2.5-2.2L18 18.5l-2.5 2.2"/></svg>`;
+        default:
+          return "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cssEsc(str) {
+      return (window.CSS && typeof CSS.escape === "function")
+        ? CSS.escape(str)
+        : String(str).replace(/([^\w-])/g, "\\$1");
+    }
+
+    /* =========================================================================
+       3. РАСКЛАДКИ БЛОКОВ И ТОЧНАЯ КАРТА 138 ЗОН НА ФОТО
+       ========================================================================= */
+    const LAYOUTS = {
+      B: [
+        ["B1.1","B1.2","B1.3","B1.4","B1.5","B1.6","B1.7","B1.8","B1.9","B1.10"],
+        ["B2.1","B2.2","B2.3","B2.4","B2.5","B2.6","B2.7","B2.8","B2.9","B2.10"],
+        ["B3.1","B3.2","B3.3","B3.4","B3.5","B3.6","B3.7","B3.8","B3.9","B3.10"],
+        ["B4.1","B4.2","B4.3","B4.4","B4.5","B4.6","B4.7"]
+      ],
+      C: [
+        ["C1.1","C1.2","C1.3"],
+        ["C2.1","C2.2","C2.3"],
+        ["C3.1","C3.2","C3.3"],
+        ["C4.1","C4.2","C4.3"],
+        ["C5.1","C5.2","C5.3"]
+      ],
+      F: [
+        ["F1.1","F1.2","F1.3"],
+        ["F2.1","F2.2","F2.3"],
+        ["F3.1","F3.2","F3.3"],
+        ["F4.1","F4.2","F4.3"]
+      ],
+      G: [
+        ["G1.1","G1.2","G1.3","G1.4"],
+        ["G2.1","G2.2","G2.3","G2.4"],
+        ["G3.1","G3.2","G3.3","G3.4"],
+        ["G4.1","G4.2","G4.3","G4.4"],
+        ["G5.1","G5.2","G5.3","G5.4"]
+      ],
+      H: [
+        ["H1.1","H1.2","H1.3"],
+        ["H2.1","H2.2","H2.3"],
+        ["H3.1","H3.2","H3.3"],
+        ["H4.1","H4.2","H4.3"],
+        ["H5.1","H5.2","H5.3"]
+      ],
+      I: ["I1","I2","I3","I4","I5"],
+      J: ["J1","J2","J3","J4","J5"]
+    };
+
+    const KEY_ORDER = Object.keys(KEYS);
+
+    // Точная карта 138 хотспотов (%) с перспективным выравниванием под фото 4728_1_1_5830289.jpg
+    const PHOTO_HOTSPOTS = (() => {
+      const list = [];
+      const addRect = (code, x, y, w, h, circle = false) => list.push({ code, x, y, w, h, circle });
+
+      // Билинейная сетка по 4 углам блока — точно повторяет наклон и перспективу кадра
+      const addQuadGrid = (rows, totalCols, tl, tr, bl, br, wTop, hTop, wBot = wTop, hBot = hTop) => {
+        const totalRows = rows.length;
+        rows.forEach((row, r) => {
+          const v = totalRows > 1 ? r / (totalRows - 1) : 0;
+          const w = wTop + (wBot - wTop) * v;
+          const h = hTop + (hBot - hTop) * v;
+          row.forEach((code, c) => {
+            if (!code) return;
+            const u = totalCols > 1 ? c / (totalCols - 1) : 0;
+            const topX = tl.x + (tr.x - tl.x) * u;
+            const botX = bl.x + (br.x - bl.x) * u;
+            const topY = tl.y + (tr.y - tl.y) * u;
+            const botY = bl.y + (br.y - bl.y) * u;
+            addRect(code, topX + (botX - topX) * v, topY + (botY - topY) * v, w, h);
+          });
+        });
+      };
+
+      // Блок A (левый вертикальный ряд)
+      addRect("A1", 20.7, 12.1, 5.6, 7.5, true);
+      addRect("A2", 20.5, 26.7, 9.6, 12.8, true);
+      addRect("A3", 20.8, 43.3, 11.1, 14.4, true);
+      addRect("A4", 22.6, 61.8, 9.3, 13.0, true);
+
+      // Блок B (QWERTY, 10×4, 4-й ряд — 7 клавиш)
+      addQuadGrid(
+        LAYOUTS.B, 10,
+        { x: 37.30, y: 10.20 }, { x: 70.10, y: 9.45 },
+        { x: 38.05, y: 25.45 }, { x: 69.85, y: 24.70 },
+        3.02, 4.08, 2.95, 3.95
+      );
+
+      // Блок C (Numpad, 3×5)
+      addQuadGrid(
+        LAYOUTS.C, 3,
+        { x: 75.55, y: 9.25 }, { x: 82.80, y: 9.05 },
+        { x: 75.00, y: 29.00 }, { x: 82.05, y: 28.80 },
+        3.02, 4.00, 2.96, 3.90
+      );
+
+      // Блок D (2×2 + 2×3 клавиши)
+      addQuadGrid(
+        [["D1", "D2"], ["D6", "D7"]], 2,
+        { x: 38.30, y: 35.15 }, { x: 41.85, y: 35.05 },
+        { x: 38.55, y: 39.75 }, { x: 42.05, y: 39.65 },
+        2.95, 3.80
+      );
+      addQuadGrid(
+        [["D3", "D4", "D5"], ["D8", "D9", "D10"]], 3,
+        { x: 47.30, y: 34.80 }, { x: 54.30, y: 34.55 },
+        { x: 47.45, y: 39.40 }, { x: 54.35, y: 39.15 },
+        2.95, 3.80
+      );
+
+      // Блок E (навигация 3×3 + редактирование E10–E13)
+      addQuadGrid(
+        [["E1", "E2", "E3"], ["E4", "E5", "E6"], ["E7", "E8", "E9"]], 3,
+        { x: 62.60, y: 29.50 }, { x: 69.60, y: 29.25 },
+        { x: 62.55, y: 38.90 }, { x: 69.45, y: 38.65 },
+        2.95, 3.80
+      );
+      addRect("E10", 74.85, 33.80, 2.95, 3.80);
+      addQuadGrid(
+        [["E11", "E12", "E13"]], 3,
+        { x: 74.75, y: 38.45 }, { x: 81.75, y: 38.18 },
+        { x: 74.75, y: 38.45 }, { x: 81.75, y: 38.18 },
+        2.95, 3.80
+      );
+
+      // Блок F (3×4 режимы + Cycle Stop / Start)
+      addQuadGrid(
+        LAYOUTS.F, 3,
+        { x: 44.20, y: 48.65 }, { x: 51.05, y: 48.45 },
+        { x: 44.55, y: 61.95 }, { x: 51.25, y: 61.70 },
+        2.90, 3.65
+      );
+      addRect("F5", 44.30, 67.35, 3.55, 4.35);
+      addRect("F6", 50.85, 67.10, 3.55, 4.35);
+
+      // Блок G (4×5)
+      addQuadGrid(
+        LAYOUTS.G, 4,
+        { x: 57.60, y: 48.20 }, { x: 67.75, y: 47.90 },
+        { x: 57.70, y: 65.50 }, { x: 67.65, y: 65.20 },
+        2.88, 3.60
+      );
+
+      // Блок H (3×5)
+      addQuadGrid(
+        LAYOUTS.H, 3,
+        { x: 74.50, y: 47.70 }, { x: 81.25, y: 47.50 },
+        { x: 74.05, y: 64.95 }, { x: 80.70, y: 64.75 },
+        2.88, 3.60
+      );
+
+      // Блок I (5 клавиш в рамках)
+      addQuadGrid(
+        [["I1", "I2", "I3", "I4", "I5"]], 5,
+        { x: 60.45, y: 75.65 }, { x: 80.00, y: 74.90 },
+        { x: 60.45, y: 75.65 }, { x: 80.00, y: 74.90 },
+        3.70, 4.20
+      );
+
+      // Блок J (нижняя планка DMG: J1, заглушка, J2–J5)
+      addRect("J1", 28.10, 87.40, 3.70, 4.70);
+      addQuadGrid(
+        [["J2", "J3", "J4", "J5"]], 4,
+        { x: 36.65, y: 87.20 }, { x: 49.55, y: 86.75 },
+        { x: 36.65, y: 87.20 }, { x: 49.55, y: 86.75 },
+        3.65, 4.65
+      );
+
+      return list;
+    })();
+
+    const PHOTO_HOTSPOT_MAP = Object.fromEntries(PHOTO_HOTSPOTS.map((h) => [h.code, h]));
+
+    const PHOTO_ZONES = [
+      { id: "all", label: "Вся панель", box: null },
+      { id: "A",   label: "A • Питание", box: { x: 17, y: 8, w: 19, h: 70 } },
+      { id: "F",   label: "F • Цикл", box: { x: 41, y: 46, w: 17, h: 29 } },
+      { id: "G",   label: "G • СОЖ / %", box: { x: 55, y: 46, w: 18, h: 27 } },
+      { id: "H",   label: "H • Оси", box: { x: 72, y: 45, w: 16, h: 27 } },
+      { id: "IJ",  label: "I–J • Низ", box: { x: 25, y: 72, w: 62, h: 24 } },
+      { id: "DE",  label: "D–E • Меню", box: { x: 36, y: 27, w: 51, h: 19 } },
+      { id: "BC",  label: "B–C • Клава", box: { x: 35, y: 7, w: 53, h: 24 } }
+    ];
+
+    /* =========================================================================
+       4. СОЗДАНИЕ КЛАВИШ, БЛОКА A, РЕЖИМА «БЛОКИ» И «ПУЛЬТ 1:1»
+       ========================================================================= */
+    function createKeyEl(code, extraStyle = "", interactive = true) {
+      const k = KEYS[code];
+      const btn = document.createElement(interactive ? "button" : "div");
+      if (interactive) btn.type = "button";
+      btn.className = `cnc-key ${k?.variant || ""}`.trim();
+      btn.dataset.code = code;
+      if (extraStyle) btn.style.cssText = extraStyle;
+      if (!k) return btn;
+
+      let inner = "";
+      if (k.shift) {
+        inner += `<span class="key-sub-shift">${escapeHtml(k.shift)}</span>`;
+      }
+      if (k.icon) {
+        const inkColor = (k.variant === "key-red") ? "#fff2f0" : (k.variant === "key-blue" ? "#1e3d4a" : "currentColor");
+        inner += renderKeyIconSvg(k.icon, inkColor);
+      } else if (k.main) {
+        const fs = k.main.length >= 3 ? "font-size:10px;font-weight:600;" : "";
+        inner += `<span class="key-main-char" style="${fs}">${escapeHtml(k.main)}</span>`;
+      }
+      if (k.tiny) {
+        inner += `<span class="key-tiny-text">${escapeHtml(k.tiny).replace(/\n/g, "<br>")}</span>`;
+      }
+      if (interactive) {
+        inner += `<span class="key-code-tag">${code}</span>`;
+      }
+      btn.innerHTML = inner;
+
+      if (interactive) {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openKeyInfo(code, btn);
+        });
+      }
+      return btn;
+    }
+
+    function buildKeyGrid(rows, cols, cellH = 44, gap = 6) {
+      const grid = document.createElement("div");
+      grid.style.cssText = `display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}px;`;
+      rows.forEach((row) => {
+        row.forEach((code) => {
+          if (code) {
+            grid.appendChild(createKeyEl(code, `height:${cellH}px;`));
+          } else {
+            grid.appendChild(document.createElement("div"));
+          }
+        });
+      });
+      return grid;
+    }
+
+    function createBlockAElements(compact = true) {
+      const gid = compact ? "sec" : "full";
+      const wrap = document.createElement("div");
+      wrap.style.cssText = compact
+        ? "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:center;justify-items:center;padding:6px 0;"
+        : "display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;padding:14px 8px 18px;gap:16px;";
+
+      // A1: Белая светящаяся кнопка питания
+      const a1Wrap = document.createElement("div");
+      a1Wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;";
+      a1Wrap.insertAdjacentHTML("beforeend", `
+        <div style="display:flex;gap:14px;opacity:0.8;">
+          <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#cbd5e1" stroke-width="1.3"><circle cx="9" cy="9" r="6.5"/><path d="M4.6 4.6l8.8 8.8M13.4 4.6l-8.8 8.8"/></svg>
+          <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#cbd5e1" stroke-width="1.3"><circle cx="9" cy="9" r="6.5"/><path d="M5 10.5L8.2 6.5l1.8 4.2 3-3.7"/></svg>
+        </div>
+      `);
+      const a1Btn = document.createElement("button");
+      a1Btn.type = "button";
+      a1Btn.className = "rotary-ctrl";
+      a1Btn.dataset.code = "A1";
+      a1Btn.innerHTML = `
+        <div style="width:${compact ? 56 : 58}px;height:${compact ? 56 : 58}px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#fff 0%,#e9f1f7 68%,#94a3b8 100%);border:4px solid #334155;box-shadow:0 0 22px rgba(255,255,255,0.72),inset 0 0 8px #fff;"></div>
+        <span class="key-code-tag" style="top:-2px;right:-4px;">A1</span>`;
+      a1Btn.addEventListener("click", (e) => { e.stopPropagation(); openKeyInfo("A1", a1Btn); });
+      a1Wrap.appendChild(a1Btn);
+      if (compact) a1Wrap.insertAdjacentHTML("beforeend", `<span style="font-size:11px;color:#cbd5e1;font-weight:600;">Приводы ON</span>`);
+
+      // A2: Аварийный стоп (грибок)
+      const a2Wrap = document.createElement("div");
+      a2Wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;";
+      const a2Btn = document.createElement("button");
+      a2Btn.type = "button";
+      a2Btn.className = "rotary-ctrl";
+      a2Btn.dataset.code = "A2";
+      a2Btn.innerHTML = `
+        <svg width="${compact ? 86 : 92}" height="${compact ? 86 : 92}" viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="estopG_${gid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff6b6b"/>
+              <stop offset="55%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="32" fill="#991b1b"/>
+          <circle cx="48" cy="48" r="29" fill="url(#estopG_${gid})" stroke="#ef4444" stroke-width="1.5"/>
+          <path d="M36 42a15 15 0 0 1 20-7m-1-3.5l2.5 3.6-4.1 1.2M60 54a15 15 0 0 1-20 7m1 3.5l-2.5-3.6 4.1-1.2" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="key-code-tag" style="top:2px;right:2px;">A2</span>`;
+      a2Btn.addEventListener("click", (e) => { e.stopPropagation(); openKeyInfo("A2", a2Btn); });
+      a2Wrap.appendChild(a2Btn);
+      if (compact) a2Wrap.insertAdjacentHTML("beforeend", `<span style="font-size:11px;color:#fda4af;font-weight:600;">Аварийный стоп</span>`);
+
+      // A3: Маховичок
+      const a3Wrap = document.createElement("div");
+      a3Wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:4px;";
+      if (!compact) {
+        a3Wrap.insertAdjacentHTML("beforeend", `<svg width="46" height="8" viewBox="0 0 46 8" fill="none" stroke="#94a3b8" stroke-width="1.2" style="opacity:0.85;margin-bottom:2px;"><path d="M2 7L44 2v5H2z"/></svg>`);
+      }
+      const a3Btn = document.createElement("button");
+      a3Btn.type = "button";
+      a3Btn.className = "rotary-ctrl";
+      a3Btn.dataset.code = "A3";
+      a3Btn.innerHTML = `
+        <svg width="${compact ? 94 : 102}" height="${compact ? 94 : 102}" viewBox="0 0 100 100">
+          <defs>
+            <radialGradient id="hwG_${gid}" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3f4654"/>
+              <stop offset="65%" stop-color="#1c2028"/>
+              <stop offset="100%" stop-color="#0d0f14"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="#12151c" stroke="#475569" stroke-width="2"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="2 3.2"/>
+          <circle cx="50" cy="50" r="32" fill="url(#hwG_${gid})" stroke="#525b6d" stroke-width="2"/>
+          <circle cx="50" cy="50" r="14" fill="#11141a" stroke="#334155" stroke-width="1.5"/>
+          <circle cx="67" cy="60" r="10" fill="#2b313d" stroke="#64748b" stroke-width="1.6"/>
+          <circle cx="67" cy="60" r="4" fill="#0f131a"/>
+        </svg>
+        <span class="key-code-tag" style="top:2px;right:2px;">A3</span>`;
+      a3Btn.addEventListener("click", (e) => { e.stopPropagation(); openKeyInfo("A3", a3Btn); });
+      a3Wrap.appendChild(a3Btn);
+      if (compact) a3Wrap.insertAdjacentHTML("beforeend", `<span style="font-size:11px;color:#cbd5e1;font-weight:600;">Маховичок</span>`);
+
+      // A4: Потенциометр 0-120% (оригинальная шкала)
+      const a4Wrap = document.createElement("div");
+      a4Wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;";
+      const a4Btn = document.createElement("button");
+      a4Btn.type = "button";
+      a4Btn.className = "rotary-ctrl";
+      a4Btn.dataset.code = "A4";
+      a4Btn.innerHTML = `
+        <svg width="${compact ? 108 : 114}" height="${compact ? 108 : 114}" viewBox="0 0 116 116">
+          <circle cx="58" cy="58" r="38" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="1.3 5.2"/>
+          <text x="19" y="88" fill="#cbd5e1" font-size="6.4" font-weight="600">3</text>
+          <text x="12" y="71" fill="#cbd5e1" font-size="6.4" font-weight="600">5</text>
+          <text x="12" y="54" fill="#cbd5e1" font-size="6.4" font-weight="600">7</text>
+          <text x="18" y="38" fill="#cbd5e1" font-size="6.4" font-weight="600">9</text>
+          <text x="29" y="23" fill="#cbd5e1" font-size="6.4" font-weight="600">15</text>
+          <text x="48" y="15" fill="#cbd5e1" font-size="6.4" font-weight="600">30</text>
+          <text x="68" y="18" fill="#cbd5e1" font-size="6.4" font-weight="600">50</text>
+          <text x="84" y="29" fill="#cbd5e1" font-size="6.4" font-weight="600">70</text>
+          <text x="94" y="45" fill="#cbd5e1" font-size="6.4" font-weight="600">80</text>
+          <text x="96" y="63" fill="#cbd5e1" font-size="6.4" font-weight="600">90</text>
+          <text x="90" y="80" fill="#cbd5e1" font-size="6.4" font-weight="600">100</text>
+          <text x="79" y="94" fill="#cbd5e1" font-size="6.4" font-weight="600">110</text>
+          <text x="62" y="104" fill="#5eead4" font-size="6.6" font-weight="700">120</text>
+          <text x="53" y="112" fill="#94a3b8" font-size="5.6">%</text>
+          <circle cx="58" cy="58" r="29" fill="#1b202b" stroke="#64748b" stroke-width="1.8"/>
+          <circle cx="58" cy="58" r="23" fill="#2c3340" stroke="#0f131a" stroke-width="2"/>
+          <line x1="58" y1="58" x2="46" y2="75" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="key-code-tag" style="top:2px;right:2px;">A4</span>`;
+      a4Btn.addEventListener("click", (e) => { e.stopPropagation(); openKeyInfo("A4", a4Btn); });
+      a4Wrap.appendChild(a4Btn);
+      if (compact) a4Wrap.insertAdjacentHTML("beforeend", `<span style="font-size:11px;color:#cbd5e1;font-weight:600;">Подача 0–120%</span>`);
+
+      wrap.append(a1Wrap, a2Wrap, a3Wrap, a4Wrap);
+      return wrap;
+    }
+
+    // --- РЕЖИМ «БЛОКИ» ---
+    let activeSectionFilter = "all";
+
+    function initSectionsView() {
+      const filterBar = document.getElementById("sectionFilterBar");
+      const grid = document.getElementById("sectionsGrid");
+      filterBar.innerHTML = "";
+      grid.innerHTML = "";
+
+      const filters = [
+        { id: "all", label: "Все блоки" },
+        { id: "A",   label: "A • Питание" },
+        { id: "F",   label: "F • Цикл" },
+        { id: "G",   label: "G • СОЖ / %" },
+        { id: "H",   label: "H • Оси" },
+        { id: "IJ",  label: "I–J • Низ" },
+        { id: "DE",  label: "D–E • Меню" },
+        { id: "BC",  label: "B–C • Клава" }
+      ];
+
+      filters.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `zone-pill ${f.id === activeSectionFilter ? "active" : ""}`;
+        b.dataset.secFilter = f.id;
+        b.textContent = f.label;
+        b.addEventListener("click", () => {
+          activeSectionFilter = f.id;
+          updateSectionFilter();
+        });
+        filterBar.appendChild(b);
+      });
+
+      const makeCard = (groupId, badge, title, subtitle, contentEl, spanFull = false) => {
+        const card = document.createElement("div");
+        card.className = `industrial-card ${spanFull ? "md:col-span-2" : ""}`;
+        card.dataset.secGroup = groupId;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-300">${badge}</span>
+              <h3 class="text-sm font-bold text-white leading-snug">${title}</h3>
+              <p class="text-[11px] text-slate-400">${subtitle}</p>
+            </div>
+          </div>`;
+        const well = document.createElement("div");
+        well.className = "keypad-well rounded-xl p-3";
+        well.appendChild(contentEl);
+        card.appendChild(well);
+        grid.appendChild(card);
+      };
+
+      // A
+      makeCard("A", "Блок A", "Питание, стоп и ручное управление", "Приводы A1, грибок A2, маховичок A3, подача A4", createBlockAElements(true));
+
+      // F
+      const fBody = document.createElement("div");
+      fBody.className = "flex flex-col gap-3";
+      fBody.appendChild(buildKeyGrid(LAYOUTS.F, 3, 50, 7));
+      const fBot = document.createElement("div");
+      fBot.className = "flex items-center justify-between pt-2 border-t border-white/10";
+      const fPair = document.createElement("div");
+      fPair.className = "flex items-center gap-4";
+      fPair.append(createKeyEl("F5", "width:54px;height:52px;"), createKeyEl("F6", "width:54px;height:52px;"));
+      fBot.appendChild(fPair);
+      fBot.insertAdjacentHTML("beforeend", `<span class="text-xs font-extrabold tracking-widest text-[#00a3a3]">SIEMENS</span>`);
+      fBody.appendChild(fBot);
+      makeCard("F", "Блок F", "Режимы работы и управление циклом", "JOG, MDA, AUTO, покадрово, RESET, Cycle Stop / Start", fBody);
+
+      // G
+      makeCard("G", "Блок G", "СОЖ, конвейер, обороты % и сервис", "Кран СОЖ, обороты шпинделя 50–120%, револьвер, Safety", buildKeyGrid(LAYOUTS.G, 4, 50, 7));
+
+      // H
+      makeCard("H", "Блок H", "Шпиндель и ручное перемещение осей", "M3/M4/M5, ось C, оси ±X / ±Z / ±Y и быстрый ход G0", buildKeyGrid(LAYOUTS.H, 3, 50, 7));
+
+      // I + J
+      const ijBody = document.createElement("div");
+      ijBody.className = "flex flex-col gap-4";
+      const iLabel = document.createElement("div");
+      iLabel.className = "text-[11px] font-semibold text-slate-400";
+      iLabel.textContent = "Блок I — Управление программой и выбор привода";
+      const iGrid = document.createElement("div");
+      iGrid.style.cssText = "display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;";
+      LAYOUTS.I.forEach((c) => iGrid.appendChild(createKeyEl(c, "height:48px;")));
+
+      const jLabel = document.createElement("div");
+      jLabel.className = "text-[11px] font-semibold text-slate-400 pt-2 border-t border-white/10";
+      jLabel.textContent = "Блок J — Нижняя планка DMG (дверь, задняя бабка, конвейер)";
+      const jGrid = document.createElement("div");
+      jGrid.style.cssText = "display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;";
+      ["J1", null, "J2", "J3", "J4", "J5"].forEach((c) => {
+        if (c) jGrid.appendChild(createKeyEl(c, "height:50px;"));
+        else {
+          const blank = document.createElement("div");
+          blank.className = "j-blank-cap";
+          blank.style.height = "50px";
+          jGrid.appendChild(blank);
+        }
+      });
+      ijBody.append(iLabel, iGrid, jLabel, jGrid);
+      makeCard("IJ", "Блоки I и J", "Нижние ряды станка", "M01, SKP, SKP7, дверь кабины, задняя бабка, толчок конвейера", ijBody, true);
+
+      // D + E
+      const deBody = document.createElement("div");
+      deBody.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+      const dCol = document.createElement("div");
+      dCol.innerHTML = `<div class="text-[11px] font-semibold text-slate-400 mb-2">Блок D — Экраны ЧПУ (HMI)</div>`;
+      dCol.appendChild(buildKeyGrid([["D1","D2","D3","D4","D5"],["D6","D7","D8","D9","D10"]], 5, 48, 6));
+      const eCol = document.createElement("div");
+      eCol.innerHTML = `<div class="text-[11px] font-semibold text-slate-400 mb-2">Блок E — Курсор, Select и ввод</div>`;
+      eCol.appendChild(buildKeyGrid([["E1","E2","E3","E10"],["E4","E5","E6","E11"],["E7","E8","E9","E12"],[null,null,null,"E13"]], 4, 44, 6));
+      deBody.append(dCol, eCol);
+      makeCard("DE", "Блоки D и E", "Меню стойки и навигация", "Machine, Program, Offset, Alarm Cancel, Select, жёлтая Input", deBody, true);
+
+      // B + C
+      const bcBody = document.createElement("div");
+      bcBody.className = "flex flex-col gap-4";
+      const bScroll = document.createElement("div");
+      bScroll.className = "overflow-x-auto pb-1";
+      const bWrap = document.createElement("div");
+      bWrap.style.minWidth = "430px";
+      bWrap.appendChild(buildKeyGrid([
+        LAYOUTS.B[0],
+        LAYOUTS.B[1],
+        LAYOUTS.B[2],
+        [...LAYOUTS.B[3], null, null, null]
+      ], 10, 42, 5));
+      bScroll.appendChild(bWrap);
+
+      const cWrap = document.createElement("div");
+      cWrap.style.maxWidth = "240px";
+      cWrap.innerHTML = `<div class="text-[11px] font-semibold text-slate-400 mb-2">Блок C — Цифры и операторы</div>`;
+      cWrap.appendChild(buildKeyGrid(LAYOUTS.C, 3, 42, 6));
+
+      bcBody.append(bScroll, cWrap);
+      makeCard("BC", "Блоки B и C", "Буквенно-цифровая клавиатура", "Ввод адресов G, M, X, Z, F, S, комментариев и чисел", bcBody, true);
+
+      updateSectionFilter();
+    }
+
+    function updateSectionFilter() {
+      document.querySelectorAll("#sectionFilterBar .zone-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.secFilter === activeSectionFilter);
+      });
+      document.querySelectorAll("#sectionsGrid [data-sec-group]").forEach((card) => {
+        const show = activeSectionFilter === "all" || card.dataset.secGroup === activeSectionFilter;
+        card.classList.toggle("hidden", !show);
+      });
+    }
+
+    // --- РЕЖИМ «ПУЛЬТ 1:1» (РЕАЛЬНАЯ ГЕОМЕТРИЯ SLIMline® MCP 434C-T) ---
+    let fullPanelScaleMode = "fit";
+
+    function updateFullPanelScale() {
+      const wrap = document.getElementById("fullScrollWrap");
+      const box = document.getElementById("fullScaleBox");
+      const board = document.getElementById("fullPanelRoot");
+      if (!wrap || !box || !board) return;
+      const naturalW = 904;
+      const naturalH = board.offsetHeight || 720;
+      const availW = Math.max(260, wrap.clientWidth - 6);
+      let scale = 1;
+      if (fullPanelScaleMode === "fit") {
+        scale = Math.min(1, availW / naturalW);
+      } else if (fullPanelScaleMode === "130") {
+        scale = 1.3;
+      }
+      board.style.transform = `scale(${scale})`;
+      box.style.width = `${Math.round(naturalW * scale)}px`;
+      box.style.height = `${Math.round(naturalH * scale)}px`;
+
+      document.getElementById("fullScaleFitBtn")?.classList.toggle("active", fullPanelScaleMode === "fit");
+      document.getElementById("fullScale100Btn")?.classList.toggle("active", fullPanelScaleMode === "100");
+      document.getElementById("fullScale130Btn")?.classList.toggle("active", fullPanelScaleMode === "130");
+    }
+
+    function initFullPanel() {
+      const root = document.getElementById("fullPanelRoot");
+      root.innerHTML = "";
+
+      const topFlex = document.createElement("div");
+      topFlex.style.cssText = "display:grid;grid-template-columns:152px 1fr;gap:18px;align-items:stretch;";
+
+      const leftWell = document.createElement("div");
+      leftWell.className = "keypad-well";
+      leftWell.style.cssText = "border-radius:16px;padding:8px 0;";
+      leftWell.appendChild(createBlockAElements(false));
+
+      const rightWell = document.createElement("div");
+      rightWell.className = "keypad-well";
+      rightWell.style.cssText = "padding:16px 18px 14px;border-radius:16px;display:flex;flex-direction:column;gap:22px;";
+
+      // 1. Верхняя единая сетка B + C + D + E по реальным столбцам
+      const topMatrix = document.createElement("div");
+      topMatrix.style.cssText = "display:grid;grid-template-columns:repeat(10,43px) 14px repeat(3,43px);grid-auto-rows:42px;gap:7px;justify-content:center;";
+
+      const placeCell = (code, col, row, extra = "") => {
+        topMatrix.appendChild(createKeyEl(code, `width:43px;height:42px;grid-column:${col};grid-row:${row};${extra}`));
+      };
+
+      LAYOUTS.B.forEach((rowArr, r) => rowArr.forEach((code, c) => placeCell(code, c + 1, r + 1)));
+      LAYOUTS.C.forEach((rowArr, r) => rowArr.forEach((code, c) => placeCell(code, c + 12, r + 1)));
+
+      // E1–E3 вровень с C5 (под I, O, P)
+      placeCell("E1", 8, 5, "margin-top:4px;");
+      placeCell("E2", 9, 5, "margin-top:4px;");
+      placeCell("E3", 10, 5, "margin-top:4px;");
+
+      // D1–D5 | E4–E6 | E10
+      placeCell("D1", 1, 6, "margin-top:6px;");
+      placeCell("D2", 2, 6, "margin-top:6px;");
+      placeCell("D3", 4, 6, "margin-top:6px;margin-left:-12px;");
+      placeCell("D4", 5, 6, "margin-top:6px;margin-left:-12px;");
+      placeCell("D5", 6, 6, "margin-top:6px;margin-left:-12px;");
+      placeCell("E4", 8, 6, "margin-top:6px;");
+      placeCell("E5", 9, 6, "margin-top:6px;");
+      placeCell("E6", 10, 6, "margin-top:6px;");
+      placeCell("E10", 12, 6, "margin-top:6px;");
+
+      // D6–D10 | E7–E9 | E11–E13
+      placeCell("D6", 1, 7, "margin-top:6px;");
+      placeCell("D7", 2, 7, "margin-top:6px;");
+      placeCell("D8", 4, 7, "margin-top:6px;margin-left:-12px;");
+      placeCell("D9", 5, 7, "margin-top:6px;margin-left:-12px;");
+      placeCell("D10", 6, 7, "margin-top:6px;margin-left:-12px;");
+      placeCell("E7", 8, 7, "margin-top:6px;");
+      placeCell("E8", 9, 7, "margin-top:6px;");
+      placeCell("E9", 10, 7, "margin-top:6px;");
+      placeCell("E11", 12, 7, "margin-top:6px;");
+      placeCell("E12", 13, 7, "margin-top:6px;");
+      placeCell("E13", 14, 7, "margin-top:6px;");
+
+      // 2. Нижний массив станочных клавиш (F + G + H)
+      const fghRow = document.createElement("div");
+      fghRow.style.cssText = "display:flex;align-items:flex-start;justify-content:flex-end;gap:34px;padding-right:4px;margin-top:8px;";
+
+      const fCol = document.createElement("div");
+      fCol.style.cssText = "width:129px;display:flex;flex-direction:column;gap:8px;";
+      fCol.appendChild(buildKeyGrid(LAYOUTS.F, 3, 38, 6));
+      const f56 = document.createElement("div");
+      f56.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:6px;";
+      f56.append(createKeyEl("F5", "width:42px;height:42px;"), createKeyEl("F6", "width:42px;height:42px;"));
+      fCol.appendChild(f56);
+      fCol.insertAdjacentHTML("beforeend", `<div style="margin-top:26px;font-weight:800;letter-spacing:0.16em;color:#00a3a3;font-size:13.5px;">SIEMENS</div>`);
+
+      const gWrap = document.createElement("div");
+      gWrap.style.width = "174px";
+      gWrap.appendChild(buildKeyGrid(LAYOUTS.G, 4, 38, 6));
+
+      const hWrap = document.createElement("div");
+      hWrap.style.width = "129px";
+      hWrap.appendChild(buildKeyGrid(LAYOUTS.H, 3, 38, 6));
+
+      fghRow.append(fCol, gWrap, hWrap);
+
+      // 3. Блок I под G и H
+      const iRow = document.createElement("div");
+      iRow.style.cssText = "display:grid;grid-template-columns:repeat(5,48px);gap:14px;justify-content:end;padding-right:4px;margin-top:-10px;";
+      LAYOUTS.I.forEach((c) => iRow.appendChild(createKeyEl(c, "width:48px;height:39px;")));
+
+      rightWell.append(topMatrix, fghRow, iRow);
+      topFlex.append(leftWell, rightWell);
+
+      // 4. Нижняя планка J + заглушки + SLIMline®
+      const jBarWrap = document.createElement("div");
+      jBarWrap.style.cssText = "margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:10px;";
+
+      const jBar = document.createElement("div");
+      jBar.style.cssText = "width:100%;padding:8px 14px 8px 168px;border-radius:12px;background:rgba(10,13,19,0.92);border:1px solid rgba(255,255,255,0.08);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;";
+      ["J1", null, "J2", "J3", "J4", "J5", null, null, null, null, null, null].forEach((code) => {
+        if (code) {
+          jBar.appendChild(createKeyEl(code, "height:44px;"));
+        } else {
+          const blank = document.createElement("div");
+          blank.className = "j-blank-cap";
+          blank.title = "Заглушка на панели";
+          jBar.appendChild(blank);
+        }
+      });
+
+      jBarWrap.appendChild(jBar);
+      jBarWrap.insertAdjacentHTML("beforeend", `<div style="font-size:17px;font-weight:500;letter-spacing:0.12em;color:#cbd5e1;opacity:0.82;">SLIM<span style="font-weight:300;font-style:italic;">line</span><sup style="font-size:10px;">®</sup></div>`);
+
+      root.append(topFlex, jBarWrap);
+    }
+
+    /* =========================================================================
+       5. РЕЖИМ «НА ФОТО» — GPU-ЗУМ, ЖЕСТЫ, БЫСТРЫЕ ЗОНЫ И INDEXEDDB
+       ========================================================================= */
+    const photoState = {
+      loaded: false,
+      naturalW: 1600,
+      naturalH: 1200,
+      baseW: 800,
+      baseH: 600,
+      zoom: 1,
+      minZoom: 1,
+      maxZoom: 5.2,
+      tx: 0,
+      ty: 0,
+      lastCssZoom: -1,
+      lastZoomPct: 100,
+      interacting: false,
+      rafId: 0,
+      pendingAnimate: false,
+      activeZone: "all",
+      suppressClickUntil: 0
+    };
+
+    const IDB_NAME = "slimline_ctx310_photo_db";
+    const IDB_STORE = "photos";
+
+    function savePhotoToIDB(dataUrl) {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+        req.onsuccess = () => {
+          const tx = req.result.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(dataUrl, "custom_panel");
+        };
+      } catch (_) {}
+    }
+
+    function loadPhotoFromIDB() {
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        };
+        const timer = setTimeout(() => done(null), 500);
+        try {
+          if (!window.indexedDB) {
+            done(null);
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(IDB_STORE, "readonly");
+              const get = tx.objectStore(IDB_STORE).get("custom_panel");
+              get.onsuccess = () => done(get.result || null);
+              get.onerror = () => done(null);
+            } catch (_) {
+              done(null);
+            }
+          };
+          req.onerror = () => done(null);
+          req.onblocked = () => done(null);
+        } catch (_) {
+          done(null);
+        }
+      });
+    }
+
+    function initPhotoZonePills() {
+      const strip = document.getElementById("photoZoneStrip");
+      strip.innerHTML = "";
+      PHOTO_ZONES.forEach((z) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `zone-pill ${z.id === photoState.activeZone ? "active" : ""}`;
+        btn.dataset.zoneId = z.id;
+        btn.textContent = z.label;
+        btn.addEventListener("click", () => {
+          photoState.activeZone = z.id;
+          updatePhotoZonePillsUI();
+          if (!photoState.loaded) return;
+          if (!z.box) {
+            fitPhotoToViewport(true, true);
+          } else {
+            zoomToPhotoBox(z.box, true, 0.48);
+          }
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function updatePhotoZonePillsUI() {
+      document.querySelectorAll("#photoZoneStrip .zone-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.zoneId === photoState.activeZone);
+      });
+    }
+
+    function buildPhotoHotspots() {
+      const layer = document.getElementById("photoHotspotsLayer");
+      const hoverTip = document.getElementById("photoHoverTip");
+      layer.innerHTML = "";
+
+      PHOTO_HOTSPOTS.forEach((h) => {
+        const k = KEYS[h.code];
+        if (!k) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `photo-hotspot ${h.circle ? "is-circle" : ""}`;
+        btn.dataset.code = h.code;
+        btn.style.left = `${h.x}%`;
+        btn.style.top = `${h.y}%`;
+        btn.style.width = `${h.w}%`;
+        btn.style.height = `${h.h}%`;
+        btn.setAttribute("aria-label", `${h.code}: ${k.title}`);
+        btn.innerHTML = `<span class="hs-label">${h.code}</span>`;
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (Date.now() < photoState.suppressClickUntil) return;
+          openKeyInfo(h.code, btn);
+        });
+
+        btn.addEventListener("mouseenter", (e) => {
+          if (window.innerWidth < 768) return;
+          hoverTip.innerHTML = `<span style="color:#5eead4;font-weight:700;margin-right:6px;">${h.code}</span>${escapeHtml(k.title)}`;
+          hoverTip.classList.remove("hidden");
+          positionHoverTip(e);
+        });
+        btn.addEventListener("mousemove", (e) => {
+          if (!hoverTip.classList.contains("hidden")) positionHoverTip(e);
+        });
+        btn.addEventListener("mouseleave", () => hoverTip.classList.add("hidden"));
+
+        layer.appendChild(btn);
+      });
+    }
+
+    function positionHoverTip(e) {
+      const tip = document.getElementById("photoHoverTip");
+      const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 14);
+      const y = Math.max(10, e.clientY - 36);
+      tip.style.left = `${Math.max(10, x)}px`;
+      tip.style.top = `${y}px`;
+    }
+
+    function clampPhotoTransform() {
+      const vp = document.getElementById("photoViewport");
+      if (!vp) return;
+      const vw = vp.clientWidth;
+      const vh = vp.clientHeight;
+      const sw = photoState.baseW * photoState.zoom;
+      const sh = photoState.baseH * photoState.zoom;
+
+      if (sw <= vw) {
+        photoState.tx = (vw - sw) / 2;
+      } else {
+        const minX = vw - sw - 24;
+        const maxX = 24;
+        photoState.tx = Math.min(maxX, Math.max(minX, photoState.tx));
+      }
+
+      if (sh <= vh) {
+        photoState.ty = (vh - sh) / 2;
+      } else {
+        const minY = vh - sh - 24;
+        const maxY = 24;
+        photoState.ty = Math.min(maxY, Math.max(minY, photoState.ty));
+      }
+    }
+
+    function updatePhotoCssVars(force = false) {
+      const layer = document.getElementById("photoTransformLayer");
+      if (!layer) return;
+      if (!force && Math.abs(photoState.zoom - photoState.lastCssZoom) < 0.06) return;
+      photoState.lastCssZoom = photoState.zoom;
+      const renderedImgW = photoState.baseW * photoState.zoom;
+      const keyPxW = renderedImgW * 0.030;
+      const desiredLabelVisualScale = Math.min(0.86, Math.max(0.25, (keyPxW * 0.50) / 22));
+      const labelScale = desiredLabelVisualScale / photoState.zoom;
+      layer.style.setProperty("--photo-zoom", photoState.zoom.toFixed(3));
+      layer.style.setProperty("--hs-label-scale", labelScale.toFixed(4));
+    }
+
+    function flushPhotoTransform() {
+      photoState.rafId = 0;
+      const layer = document.getElementById("photoTransformLayer");
+      const resetBtn = document.getElementById("photoZoomResetBtn");
+      if (!layer) return;
+      clampPhotoTransform();
+      layer.classList.toggle("is-animating", !!photoState.pendingAnimate);
+      layer.style.transform = `translate3d(${photoState.tx.toFixed(2)}px, ${photoState.ty.toFixed(2)}px, 0) scale(${photoState.zoom.toFixed(4)})`;
+      if (!photoState.interacting || photoState.pendingAnimate) {
+        updatePhotoCssVars(photoState.pendingAnimate);
+      }
+      const zoomPct = Math.round(photoState.zoom * 100);
+      if (resetBtn && zoomPct !== photoState.lastZoomPct) {
+        photoState.lastZoomPct = zoomPct;
+        resetBtn.textContent = `${zoomPct}%`;
+      }
+      photoState.pendingAnimate = false;
+    }
+
+    function applyPhotoTransform(animate = false) {
+      if (animate) {
+        if (photoState.rafId) {
+          cancelAnimationFrame(photoState.rafId);
+          photoState.rafId = 0;
+        }
+        photoState.pendingAnimate = true;
+        flushPhotoTransform();
+        return;
+      }
+      if (!photoState.rafId) {
+        photoState.rafId = requestAnimationFrame(flushPhotoTransform);
+      }
+    }
+
+    function fitPhotoToViewport(resetZoom = true, animate = false) {
+      const vp = document.getElementById("photoViewport");
+      const layer = document.getElementById("photoTransformLayer");
+      if (!vp || !layer || !photoState.loaded) return;
+      const vw = vp.clientWidth || 340;
+      const vh = vp.clientHeight || 360;
+      const ratio = photoState.naturalW / photoState.naturalH;
+      let bw = vw;
+      let bh = bw / ratio;
+      if (bh > vh) {
+        bh = vh;
+        bw = bh * ratio;
+      }
+      const prevBaseW = photoState.baseW || bw;
+      const prevBaseH = photoState.baseH || bh;
+      photoState.baseW = Math.max(200, bw);
+      photoState.baseH = Math.max(150, bh);
+      layer.style.width = `${photoState.baseW}px`;
+      layer.style.height = `${photoState.baseH}px`;
+
+      if (resetZoom) {
+        photoState.zoom = 1;
+        photoState.activeZone = "all";
+        updatePhotoZonePillsUI();
+        photoState.tx = (vw - photoState.baseW) / 2;
+        photoState.ty = (vh - photoState.baseH) / 2;
+      } else {
+        photoState.tx *= photoState.baseW / prevBaseW;
+        photoState.ty *= photoState.baseH / prevBaseH;
+      }
+      photoState.lastCssZoom = -1;
+      applyPhotoTransform(animate);
+    }
+
+    function zoomPhotoAt(targetZoom, pivotX, pivotY, animate = false) {
+      const newZoom = Math.min(photoState.maxZoom, Math.max(photoState.minZoom, targetZoom));
+      const worldX = (pivotX - photoState.tx) / photoState.zoom;
+      const worldY = (pivotY - photoState.ty) / photoState.zoom;
+      photoState.zoom = newZoom;
+      photoState.tx = pivotX - worldX * newZoom;
+      photoState.ty = pivotY - worldY * newZoom;
+      if (newZoom <= 1.03 && photoState.activeZone !== "all") {
+        photoState.activeZone = "all";
+        updatePhotoZonePillsUI();
+      }
+      applyPhotoTransform(animate);
+    }
+
+    function zoomToPhotoBox(box, animate = true, targetCenterYFrac = 0.5) {
+      const vp = document.getElementById("photoViewport");
+      if (!vp || !photoState.loaded) return;
+      const vw = vp.clientWidth;
+      const vh = vp.clientHeight;
+      const bxW = (box.w / 100) * photoState.baseW;
+      const bxH = (box.h / 100) * photoState.baseH;
+      const zoomX = (vw * 0.90) / Math.max(1, bxW);
+      const zoomY = (vh * 0.85) / Math.max(1, bxH);
+      const targetZoom = Math.min(photoState.maxZoom, Math.max(1.2, Math.min(zoomX, zoomY)));
+
+      const cx = ((box.x + box.w / 2) / 100) * photoState.baseW;
+      const cy = ((box.y + box.h / 2) / 100) * photoState.baseH;
+      photoState.zoom = targetZoom;
+      photoState.tx = vw * 0.5 - cx * targetZoom;
+      photoState.ty = vh * targetCenterYFrac - cy * targetZoom;
+      applyPhotoTransform(animate);
+    }
+
+    function zoomToPhotoCode(code, animate = true) {
+      const h = PHOTO_HOTSPOT_MAP[code];
+      if (!h || !photoState.loaded) return;
+      const isMobile = window.innerWidth < 768;
+      const pad = h.circle ? 8 : 11;
+      zoomToPhotoBox(
+        { x: h.x - pad, y: h.y - pad, w: h.w + pad * 2, h: h.h + pad * 2 },
+        animate,
+        isMobile ? 0.28 : 0.48
+      );
+    }
+
+    function bindPhotoInteractions() {
+      const vp = document.getElementById("photoViewport");
+      const hint = document.getElementById("photoHintPill");
+      let dragging = false;
+      let moved = false;
+      let startX = 0, startY = 0, startTx = 0, startTy = 0;
+
+      let pinching = false;
+      let pinchStartDist = 1;
+      let pinchStartZoom = 1;
+      let pinchWorldX = 0, pinchWorldY = 0;
+
+      let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+      let wheelEndTimer = 0;
+
+      const hideHint = () => { if (hint) hint.style.opacity = "0"; };
+      const setInteracting = (on) => {
+        if (photoState.interacting === on) return;
+        photoState.interacting = on;
+        vp.classList.toggle("is-interacting", on);
+        if (!on) updatePhotoCssVars(true);
+      };
+
+      vp.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || e.target.closest(".photo-hud-top, .photo-hud-zoom")) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTx = photoState.tx;
+        startTy = photoState.ty;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 5) {
+          if (!moved) setInteracting(true);
+          moved = true;
+          vp.classList.add("is-panning");
+          hideHint();
+        }
+        if (moved) {
+          photoState.tx = startTx + dx;
+          photoState.ty = startTy + dy;
+          applyPhotoTransform(false);
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (dragging && moved) photoState.suppressClickUntil = Date.now() + 180;
+        dragging = false;
+        vp.classList.remove("is-panning");
+        setInteracting(false);
+      });
+
+      vp.addEventListener("click", (e) => {
+        if (Date.now() < photoState.suppressClickUntil) return;
+        if (!e.target.closest(".photo-hotspot, .photo-hud-top, .photo-hud-zoom") && selectedCode) {
+          closeAllPopups();
+        }
+      });
+
+      vp.addEventListener("dblclick", (e) => {
+        if (!photoState.loaded || e.target.closest(".photo-hud-top, .photo-hud-zoom")) return;
+        hideHint();
+        const rect = vp.getBoundingClientRect();
+        if (photoState.zoom > 1.35) {
+          fitPhotoToViewport(true, true);
+        } else {
+          zoomPhotoAt(2.5, e.clientX - rect.left, e.clientY - rect.top, true);
+        }
+      });
+
+      vp.addEventListener("wheel", (e) => {
+        if (!photoState.loaded) return;
+        e.preventDefault();
+        hideHint();
+        setInteracting(true);
+        const rect = vp.getBoundingClientRect();
+        const factor = e.deltaY < 0 ? 1.18 : 0.85;
+        zoomPhotoAt(photoState.zoom * factor, e.clientX - rect.left, e.clientY - rect.top, false);
+        clearTimeout(wheelEndTimer);
+        wheelEndTimer = setTimeout(() => setInteracting(false), 120);
+      }, { passive: false });
+
+      vp.addEventListener("touchstart", (e) => {
+        if (!photoState.loaded || e.target.closest(".photo-hud-top, .photo-hud-zoom")) return;
+        if (e.touches.length === 1) {
+          pinching = false;
+          dragging = true;
+          moved = false;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startTx = photoState.tx;
+          startTy = photoState.ty;
+        } else if (e.touches.length === 2) {
+          dragging = false;
+          pinching = true;
+          moved = true;
+          setInteracting(true);
+          hideHint();
+          const rect = vp.getBoundingClientRect();
+          const t1 = e.touches[0], t2 = e.touches[1];
+          const midX = ((t1.clientX + t2.clientX) / 2) - rect.left;
+          const midY = ((t1.clientY + t2.clientY) / 2) - rect.top;
+          pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+          pinchStartZoom = photoState.zoom;
+          pinchWorldX = (midX - photoState.tx) / photoState.zoom;
+          pinchWorldY = (midY - photoState.ty) / photoState.zoom;
+        }
+      }, { passive: true });
+
+      vp.addEventListener("touchmove", (e) => {
+        if (!photoState.loaded) return;
+        if (e.touches.length === 1 && dragging && !pinching) {
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.hypot(dx, dy) > 8) {
+            if (!moved) setInteracting(true);
+            moved = true;
+            hideHint();
+          }
+          if (moved && photoState.zoom > 1.01) {
+            e.preventDefault();
+            photoState.tx = startTx + dx;
+            photoState.ty = startTy + dy;
+            applyPhotoTransform(false);
+          }
+        } else if (e.touches.length === 2 && pinching) {
+          e.preventDefault();
+          const rect = vp.getBoundingClientRect();
+          const t1 = e.touches[0], t2 = e.touches[1];
+          const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+          const midX = ((t1.clientX + t2.clientX) / 2) - rect.left;
+          const midY = ((t1.clientY + t2.clientY) / 2) - rect.top;
+          const newZoom = Math.min(photoState.maxZoom, Math.max(photoState.minZoom, pinchStartZoom * (dist / pinchStartDist)));
+          photoState.zoom = newZoom;
+          photoState.tx = midX - pinchWorldX * newZoom;
+          photoState.ty = midY - pinchWorldY * newZoom;
+          if (newZoom <= 1.03 && photoState.activeZone !== "all") {
+            photoState.activeZone = "all";
+            updatePhotoZonePillsUI();
+          }
+          applyPhotoTransform(false);
+        }
+      }, { passive: false });
+
+      vp.addEventListener("touchend", (e) => {
+        if (!photoState.loaded) return;
+        if (pinching && e.touches.length === 1) {
+          pinching = false;
+          dragging = true;
+          moved = true;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startTx = photoState.tx;
+          startTy = photoState.ty;
+          photoState.suppressClickUntil = Date.now() + 260;
+          return;
+        }
+        if (e.touches.length === 0) {
+          setInteracting(false);
+          if (moved || pinching) {
+            photoState.suppressClickUntil = Date.now() + 220;
+          } else if (e.changedTouches.length === 1 && !e.target.closest(".photo-hotspot, .photo-hud-top, .photo-hud-zoom")) {
+            const now = Date.now();
+            const tx = e.changedTouches[0].clientX;
+            const ty = e.changedTouches[0].clientY;
+            if (now - lastTapTime < 300 && Math.hypot(tx - lastTapX, ty - lastTapY) < 34) {
+              hideHint();
+              const rect = vp.getBoundingClientRect();
+              if (photoState.zoom > 1.35) {
+                fitPhotoToViewport(true, true);
+              } else {
+                zoomPhotoAt(2.4, tx - rect.left, ty - rect.top, true);
+              }
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+              lastTapX = tx;
+              lastTapY = ty;
+            }
+          }
+          dragging = false;
+          pinching = false;
+        }
+      });
+
+      document.getElementById("photoZoomInBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideHint();
+        zoomPhotoAt(photoState.zoom * 1.4, vp.clientWidth / 2, vp.clientHeight / 2, true);
+      });
+      document.getElementById("photoZoomOutBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        zoomPhotoAt(photoState.zoom / 1.4, vp.clientWidth / 2, vp.clientHeight / 2, true);
+      });
+      document.getElementById("photoZoomResetBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        fitPhotoToViewport(true, true);
+      });
+
+      vp.addEventListener("touchcancel", () => {
+        dragging = false;
+        pinching = false;
+        setInteracting(false);
+      });
+    }
+
+    let photoLoadGeneration = 0;
+
+    function applyLoadedPhotoSources(urls, saveToStorage = false) {
+      const gen = ++photoLoadGeneration;
+      const img = document.getElementById("userPanelPhoto");
+      const drop = document.getElementById("photoDropZone");
+      const layer = document.getElementById("photoTransformLayer");
+      const hudTop = document.getElementById("photoHudTop");
+      const hudZoom = document.getElementById("photoHudZoom");
+      const hint = document.getElementById("photoHintPill");
+      const spinner = document.getElementById("photoLoaderSpinner");
+      const title = document.getElementById("photoDropTitle");
+      const retryBtn = document.getElementById("retryPhotoBtn");
+
+      spinner.classList.remove("hidden");
+      retryBtn.classList.add("hidden");
+      title.textContent = "Загрузка фото панели SLIMline®...";
+
+      let idx = 0;
+      let loadTimer = 0;
+      let loadedThisGen = false;
+
+      const tryNext = () => {
+        if (gen !== photoLoadGeneration || loadedThisGen) return;
+        clearTimeout(loadTimer);
+        if (idx >= urls.length) {
+          spinner.classList.add("hidden");
+          retryBtn.classList.remove("hidden");
+          title.textContent = "Не удалось загрузить фото с Google Диска";
+          return;
+        }
+        const url = urls[idx++];
+        const isDataUrl = url.startsWith("data:");
+        loadTimer = setTimeout(() => {
+          if (gen === photoLoadGeneration && !loadedThisGen) tryNext();
+        }, isDataUrl ? 12000 : 7500);
+
+        img.onload = () => {
+          if (gen !== photoLoadGeneration) return;
+          loadedThisGen = true;
+          clearTimeout(loadTimer);
+          photoState.loaded = true;
+          photoState.naturalW = img.naturalWidth || 1600;
+          photoState.naturalH = img.naturalHeight || 1200;
+          drop.classList.add("hidden");
+          layer.classList.remove("hidden");
+          hudTop.classList.remove("hidden");
+          hudZoom.classList.remove("hidden");
+          hint.classList.remove("hidden");
+          if (saveToStorage) savePhotoToIDB(url);
+          requestAnimationFrame(() => fitPhotoToViewport(true, false));
+        };
+        img.onerror = () => {
+          if (gen !== photoLoadGeneration || loadedThisGen) return;
+          tryNext();
+        };
+        img.src = url;
+      };
+      tryNext();
+    }
+
+    function handleCustomPhotoFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          applyLoadedPhotoSources([reader.result], true);
+          showToast("Фото панели обновлено и сохранено");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* =========================================================================
+       6. КАРТОЧКА ОПИСАНИЯ, ПОИСК, ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ И СВАЙП ШТОРКИ
+       ========================================================================= */
+    let currentViewMode = "photo";
+    let selectedCode = null;
+    let lastSearchMatches = [];
+
+    function applyViewMode(mode) {
+      currentViewMode = mode;
+      document.getElementById("photoModeView").classList.toggle("hidden", mode !== "photo");
+      document.getElementById("sectionsModeView").classList.toggle("hidden", mode !== "sections");
+      document.getElementById("fullModeView").classList.toggle("hidden", mode !== "full");
+
+      document.getElementById("modePhotoBtn").classList.toggle("active", mode === "photo");
+      document.getElementById("modeSectionsBtn").classList.toggle("active", mode === "sections");
+      document.getElementById("modeFullBtn").classList.toggle("active", mode === "full");
+
+      // Кнопка «Коды» в шапке нужна только в «Блоки» и «Пульт 1:1» (в «На фото» есть свой HUD)
+      document.getElementById("toggleCodesBtn").classList.toggle("hidden", mode === "photo");
+
+      closeAllPopups();
+      if (mode === "photo" && photoState.loaded) {
+        requestAnimationFrame(() => fitPhotoToViewport(false, false));
+      }
+      if (mode === "full") {
+        requestAnimationFrame(updateFullPanelScale);
+      }
+    }
+
+    function setSelectedVisual(code) {
+      selectedCode = code;
+      document.querySelectorAll(".is-selected").forEach((el) => el.classList.remove("is-selected"));
+      if (!code) return;
+      document.querySelectorAll(`[data-code="${cssEsc(code)}"]`).forEach((el) => el.classList.add("is-selected"));
+    }
+
+    function buildMiniKeyPreviewHtml(code) {
+      if (code.startsWith("A")) {
+        const colors = { A1: "#f8fafc", A2: "#ef4444", A3: "#475569", A4: "#00b4b4" };
+        return `<div class="w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-bold text-xs border-2 border-white/20" style="background:${colors[code] || "#334155"};color:${code === "A1" ? "#0f172a" : "#fff"};">${code}</div>`;
+      }
+      const el = createKeyEl(code, "width:44px;height:44px;flex-shrink:0;pointer-events:none;", false);
+      return el.outerHTML;
+    }
+
+    function buildKeyInfoHtml(code) {
+      const k = KEYS[code];
+      const cat = CAT_META[k.cat] || { short: `Блок ${k.cat}`, color: "#2dd4bf" };
+      const st = k.status ? STATUS_BADGES[k.status] : null;
+      const idx = KEY_ORDER.indexOf(code);
+      const prevCode = idx > 0 ? KEY_ORDER[idx - 1] : KEY_ORDER[KEY_ORDER.length - 1];
+      const nextCode = idx >= 0 && idx < KEY_ORDER.length - 1 ? KEY_ORDER[idx + 1] : KEY_ORDER[0];
+
+      const relatedHtml = k.related.length
+        ? `<div class="mt-3 pt-2.5 border-t border-white/10">
+             <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Связанные кнопки:</div>
+             <div class="flex flex-wrap gap-1.5">
+               ${k.related.map((r) => `<button type="button" class="popup-jump-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-teal-500/20 border border-white/10 hover:border-teal-400/40 text-xs text-teal-200 font-semibold transition" data-jump="${r}">${r} • ${escapeHtml((KEYS[r]?.title || "").slice(0, 22))}</button>`).join("")}
+             </div>
+           </div>`
+        : "";
+
+      return `
+        <div class="flex items-start gap-3">
+          ${buildMiniKeyPreviewHtml(code)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center flex-wrap gap-1.5 mb-1">
+              <span class="px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/40 text-teal-200 text-[11px] font-extrabold">${code}</span>
+              <span class="text-[11px] font-medium text-slate-400">${cat.short}</span>
+              ${st ? `<span class="px-1.5 py-0.5 rounded-md border text-[10.5px] font-semibold ${st.cls}">${st.text}</span>` : ""}
+            </div>
+            <h3 class="text-sm sm:text-[15px] font-bold text-white leading-snug">${escapeHtml(k.title)}</h3>
+            ${k.en ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(k.en)}</div>` : ""}
+          </div>
+          <button type="button" class="popup-close-btn w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center shrink-0" aria-label="Закрыть">✕</button>
+        </div>
+
+        <p class="mt-3 text-[13px] text-slate-200 leading-relaxed">${escapeHtml(k.desc)}</p>
+
+        ${k.tip ? `
+          <div class="mt-2.5 p-2.5 rounded-xl bg-teal-500/10 border border-teal-400/25 text-xs text-teal-100 leading-relaxed">
+            <span class="font-bold text-teal-300">💡 Совет оператору:</span> ${escapeHtml(k.tip)}
+          </div>` : ""}
+
+        ${relatedHtml}
+
+        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+          <button type="button" class="popup-jump-btn px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11.5px] font-semibold text-slate-300 transition" data-jump="${prevCode}">← ${prevCode}</button>
+          <span class="text-[11px] text-slate-500 font-medium">${idx + 1} / ${KEY_ORDER.length}</span>
+          <button type="button" class="popup-jump-btn px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11.5px] font-semibold text-slate-300 transition" data-jump="${nextCode}">${nextCode} →</button>
+        </div>
+      `;
+    }
+
+    function positionDesktopPopover(pop, anchorEl) {
+      const pad = 12;
+      const pw = pop.offsetWidth || 372;
+      const ph = pop.offsetHeight || 260;
+      let left = window.innerWidth / 2 - pw / 2;
+      let top = window.innerHeight / 2 - ph / 2;
+
+      if (anchorEl && anchorEl.getBoundingClientRect) {
+        const r = anchorEl.getBoundingClientRect();
+        left = r.right + 14;
+        if (left + pw > window.innerWidth - pad) left = r.left - pw - 14;
+        if (left < pad) left = Math.max(pad, Math.min(window.innerWidth - pw - pad, r.left + r.width / 2 - pw / 2));
+        top = Math.max(pad, Math.min(window.innerHeight - ph - pad, r.top - 10));
+      }
+
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function syncMobileSheetViewport() {
+      const sheet = document.getElementById("mobileSheet");
+      if (!sheet || sheet.classList.contains("hidden") || window.innerWidth >= 768) return;
+      const vv = window.visualViewport;
+      if (!vv) return;
+      sheet.style.maxHeight = `${Math.round(vv.height * 0.60)}px`;
+      sheet.style.width = `${Math.round(vv.width)}px`;
+      sheet.style.left = `${Math.round(vv.offsetLeft)}px`;
+    }
+
+    function bindPopupInternalLinks(container) {
+      container.querySelector(".popup-close-btn")?.addEventListener("click", closeAllPopups);
+      container.querySelectorAll(".popup-jump-btn").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToKey(btn.dataset.jump));
+      });
+    }
+
+    function openKeyInfo(code, anchorEl) {
+      if (!KEYS[code]) return;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(8); } catch (_) {}
+      }
+      setSelectedVisual(code);
+      const html = buildKeyInfoHtml(code);
+      const isMobile = window.innerWidth < 768;
+
+      const backdrop = document.getElementById("popupBackdrop");
+      const sheet = document.getElementById("mobileSheet");
+      const sheetContent = document.getElementById("mobileSheetContent");
+      const pop = document.getElementById("desktopPopover");
+      const popContent = document.getElementById("desktopPopoverContent");
+
+      if (isMobile) {
+        pop.classList.add("hidden");
+        sheet.style.transform = "";
+        sheetContent.innerHTML = html;
+        backdrop.classList.remove("hidden");
+        sheet.classList.remove("hidden");
+        syncMobileSheetViewport();
+        bindPopupInternalLinks(sheetContent);
+      } else {
+        sheet.classList.add("hidden");
+        backdrop.classList.add("hidden");
+        popContent.innerHTML = html;
+        pop.classList.remove("hidden");
+        positionDesktopPopover(pop, anchorEl);
+        bindPopupInternalLinks(popContent);
+      }
+    }
+
+    function closeAllPopups() {
+      document.getElementById("popupBackdrop").classList.add("hidden");
+      document.getElementById("mobileSheet").classList.add("hidden");
+      document.getElementById("desktopPopover").classList.add("hidden");
+      setSelectedVisual(null);
+    }
+
+    function jumpToKey(code) {
+      if (!KEYS[code]) return;
+      document.getElementById("startupModal").classList.add("hidden");
+
+      if (currentViewMode === "photo" && photoState.loaded) {
+        zoomToPhotoCode(code, true);
+        const hs = document.querySelector(`#photoHotspotsLayer [data-code="${cssEsc(code)}"]`);
+        setTimeout(() => openKeyInfo(code, hs), 260);
+        return;
+      }
+
+      if (currentViewMode === "sections") {
+        activeSectionFilter = "all";
+        updateSectionFilter();
+      }
+
+      const scope = currentViewMode === "full" ? "#fullPanelRoot" : "#sectionsGrid";
+      const el = document.querySelector(`${scope} [data-code="${cssEsc(code)}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        setTimeout(() => openKeyInfo(code, el), 220);
+      } else {
+        openKeyInfo(code, null);
+      }
+    }
+
+    function runSearch(query) {
+      const q = query.trim().toLowerCase();
+      const clearBtn = document.getElementById("searchClearBtn");
+      const bar = document.getElementById("searchStatusBar");
+      const statusText = document.getElementById("searchStatusText");
+
+      clearBtn.classList.toggle("hidden", !q);
+      document.querySelectorAll(".is-search-hit, .is-search-dim").forEach((el) => {
+        el.classList.remove("is-search-hit", "is-search-dim");
+      });
+
+      if (!q) {
+        lastSearchMatches = [];
+        bar.classList.add("hidden");
+        bar.classList.remove("flex");
+        return;
+      }
+
+      const matches = Object.values(KEYS).filter((k) => {
+        const hay = `${k.code} ${k.title} ${k.en} ${k.desc} ${k.tip} ${k.main}`.toLowerCase();
+        return hay.includes(q);
+      }).map((k) => k.code);
+
+      lastSearchMatches = matches;
+      const matchSet = new Set(matches);
+
+      document.querySelectorAll("[data-code]").forEach((el) => {
+        if (matchSet.has(el.dataset.code)) el.classList.add("is-search-hit");
+        else el.classList.add("is-search-dim");
+      });
+
+      bar.classList.remove("hidden");
+      bar.classList.add("flex");
+      statusText.textContent = matches.length
+        ? `Найдено кнопок: ${matches.length} (${matches.slice(0, 5).join(", ")}${matches.length > 5 ? "…" : ""})`
+        : "Ничего не найдено";
+      document.getElementById("searchJumpFirstBtn").classList.toggle("hidden", !matches.length);
+    }
+
+    function bindMobileSheetSwipe() {
+      const sheet = document.getElementById("mobileSheet");
+      const dragZone = document.getElementById("mobileSheetDragZone");
+      if (!sheet || !dragZone) return;
+      let startY = 0, dy = 0, swiping = false;
+
+      dragZone.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        swiping = true;
+        startY = e.touches[0].clientY;
+        dy = 0;
+        sheet.style.transition = "none";
+      }, { passive: true });
+
+      dragZone.addEventListener("touchmove", (e) => {
+        if (!swiping) return;
+        dy = Math.max(0, e.touches[0].clientY - startY);
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+
+      dragZone.addEventListener("touchend", () => {
+        if (!swiping) return;
+        swiping = false;
+        sheet.style.transition = "transform 0.2s ease";
+        if (dy > 75) {
+          sheet.style.transform = "";
+          closeAllPopups();
+        } else {
+          sheet.style.transform = "translateY(0)";
+          setTimeout(() => { sheet.style.transition = ""; sheet.style.transform = ""; }, 210);
+        }
+      });
+    }
+
+    let toastTimer = 0;
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    /* =========================================================================
+       7. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+       ========================================================================= */
+    function initApp() {
+      try {
+        initPhotoZonePills();
+        buildPhotoHotspots();
+        bindPhotoInteractions();
+        initSectionsView();
+        initFullPanel();
+        bindMobileSheetSwipe();
+
+        // Загружаем сохранённое фото пользователя либо встроенное фото с Google Диска
+        loadPhotoFromIDB().then((savedUrl) => {
+          const sources = savedUrl ? [savedUrl, ...DEFAULT_PANEL_PHOTO_URLS] : DEFAULT_PANEL_PHOTO_URLS;
+          applyLoadedPhotoSources(sources, false);
+        });
+
+        // Переключение режимов
+        document.getElementById("modePhotoBtn").addEventListener("click", () => applyViewMode("photo"));
+        document.getElementById("modeSectionsBtn").addEventListener("click", () => applyViewMode("sections"));
+        document.getElementById("modeFullBtn").addEventListener("click", () => applyViewMode("full"));
+
+        // Масштаб в «Пульт 1:1»
+        document.getElementById("fullScaleFitBtn").addEventListener("click", () => { fullPanelScaleMode = "fit"; updateFullPanelScale(); });
+        document.getElementById("fullScale100Btn").addEventListener("click", () => { fullPanelScaleMode = "100"; updateFullPanelScale(); });
+        document.getElementById("fullScale130Btn").addEventListener("click", () => { fullPanelScaleMode = "130"; updateFullPanelScale(); });
+
+        // Коды кнопок (в «Блоки» и «Пульт 1:1»)
+        const codesBtn = document.getElementById("toggleCodesBtn");
+        let codesVisible = true;
+        codesBtn.addEventListener("click", () => {
+          codesVisible = !codesVisible;
+          document.body.classList.toggle("hide-codes", !codesVisible);
+          codesBtn.textContent = codesVisible ? "Коды: ВКЛ" : "Коды: ВЫКЛ";
+          codesBtn.classList.toggle("hdr-btn-teal", codesVisible);
+        });
+
+        // Поиск
+        const searchInput = document.getElementById("searchInput");
+        searchInput.addEventListener("input", () => runSearch(searchInput.value));
+        searchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && lastSearchMatches.length) {
+            e.preventDefault();
+            searchInput.blur();
+            jumpToKey(lastSearchMatches[0]);
+          }
+        });
+        document.getElementById("searchClearBtn").addEventListener("click", () => {
+          searchInput.value = "";
+          runSearch("");
+          searchInput.focus();
+        });
+        document.getElementById("searchJumpFirstBtn").addEventListener("click", () => {
+          if (lastSearchMatches.length) jumpToKey(lastSearchMatches[0]);
+        });
+
+        // Переключатели рамок и кодов на фото
+        const hotspotsLayer = document.getElementById("photoHotspotsLayer");
+        const framesBtn = document.getElementById("togglePhotoFramesBtn");
+        const photoCodesBtn = document.getElementById("togglePhotoCodesBtn");
+        let photoFramesVisible = true;
+        let photoCodesVisible = false;
+
+        framesBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          photoFramesVisible = !photoFramesVisible;
+          hotspotsLayer.classList.toggle("hide-frames", !photoFramesVisible);
+          framesBtn.classList.toggle("pt-btn-teal", photoFramesVisible);
+        });
+
+        photoCodesBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          photoCodesVisible = !photoCodesVisible;
+          hotspotsLayer.classList.toggle("hide-labels", !photoCodesVisible);
+          photoCodesBtn.classList.toggle("pt-btn-teal", photoCodesVisible);
+        });
+
+        // Выбор другого фото с устройства + повтор / переход на Пульт 1:1
+        const fileInput = document.getElementById("photoFileInput");
+        document.getElementById("choosePhotoBtn").addEventListener("click", () => fileInput.click());
+        document.getElementById("changePhotoBtn").addEventListener("click", (e) => { e.stopPropagation(); fileInput.click(); });
+        document.getElementById("retryPhotoBtn").addEventListener("click", () => {
+          photoState.loaded = false;
+          const cb = Date.now();
+          const retryUrls = DEFAULT_PANEL_PHOTO_URLS.map((u) => `${u}${u.includes("?") ? "&" : "?"}cb=${cb}`);
+          applyLoadedPhotoSources(retryUrls, false);
+        });
+        document.getElementById("fallbackToFullBtn").addEventListener("click", () => applyViewMode("full"));
+        fileInput.addEventListener("change", () => {
+          if (fileInput.files?.[0]) handleCustomPhotoFile(fileInput.files[0]);
+          fileInput.value = "";
+        });
+
+        // Памятка запуска
+        const modal = document.getElementById("startupModal");
+        document.getElementById("startupGuideBtn").addEventListener("click", () => modal.classList.remove("hidden"));
+        document.getElementById("closeStartupModalBtn").addEventListener("click", () => modal.classList.add("hidden"));
+        modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+        modal.querySelectorAll(".guide-jump-btn").forEach((b) => {
+          b.addEventListener("click", () => jumpToKey(b.dataset.jump));
+        });
+
+        // Закрытие поповеров
+        document.getElementById("popupBackdrop").addEventListener("click", closeAllPopups);
+        document.addEventListener("click", (e) => {
+          const pop = document.getElementById("desktopPopover");
+          if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !e.target.closest("[data-code]")) {
+            closeAllPopups();
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeAllPopups();
+            modal.classList.add("hidden");
+          }
+        });
+
+        // Адаптация к изменению экрана и клавиатуре
+        window.addEventListener("resize", () => {
+          if (photoState.loaded) fitPhotoToViewport(false, false);
+          if (currentViewMode === "full") updateFullPanelScale();
+          syncMobileSheetViewport();
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", syncMobileSheetViewport);
+          window.visualViewport.addEventListener("scroll", syncMobileSheetViewport);
+        }
+
+        applyViewMode("photo");
+      } catch (err) {
+        console.error("SLIMline init error:", err);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
